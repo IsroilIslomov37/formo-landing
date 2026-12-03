@@ -19,7 +19,7 @@ export default function Story() {
     if (!("IntersectionObserver" in window)) { setNear(true); return; }
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) { setNear(true); io.disconnect(); }
-    }, { rootMargin: "500px 0px" });
+    }, { rootMargin: "0px 0px 120px 0px" });
     io.observe(root.current);
     return () => io.disconnect();
   }, []);
@@ -41,8 +41,9 @@ export default function Story() {
         <div className={`${wrap} w-full grid grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] gap-[clamp(24px,4vw,56px)] items-center max-[860px]:grid-cols-1 max-[860px]:gap-4 land:grid-cols-2 land:gap-4`}>
           <div className={`grid items-center max-[860px]:items-start max-[860px]:min-h-[170px] land:items-center land:min-h-0`}>
             {S.items.map((s, i) => (
+              // kalit indeks bo'yicha: til almashganda DOM qayta yaratilmaydi, GSAP timeline shu elementlarni boshqarishda davom etadi
               <article
-                key={s.title}
+                key={i}
                 className={`[grid-area:1/1] flex flex-col gap-4 max-w-[30rem] min-w-0 [&:not(:first-child)]:opacity-0 [&:not(:first-child)]:invisible max-[860px]:gap-2.5`}
                 data-cap
               >

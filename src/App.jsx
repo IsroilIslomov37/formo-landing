@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import Intro from "./components/Intro.jsx";
-import Cursor from "./components/Cursor.jsx";
 import Header from "./components/Header.jsx";
 import Hero from "./components/Hero.jsx";
 import Marquee from "./components/Marquee.jsx";
 import Story from "./components/Story.jsx";
 import Kit from "./components/Kit.jsx";
+import Privacy from "./components/Privacy.jsx";
 import { Features, Steps, Cta, Footer } from "./components/Sections.jsx";
 import { useLang } from "./i18n.jsx";
 
@@ -40,7 +40,6 @@ export default function App() {
         {t.skipLink}
       </a>
       {intro && <Intro onDone={done} />}
-      <Cursor />
       <Header ready={ready} />
       <main id="top" tabIndex={-1} className="outline-none">
         <Hero ready={ready} />
@@ -50,6 +49,7 @@ export default function App() {
         <Steps />
         <Kit />
         <Cta />
+        <Privacy />
       </main>
       <Footer />
     </>

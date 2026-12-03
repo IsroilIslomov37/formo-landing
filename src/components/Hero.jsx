@@ -18,8 +18,8 @@ function Kit({ cls, place, shirt, ink, trim, name, num, numY, stripes, outline, 
       <g className="jersey-hover">
         <g transform={place}>
           {/* yerdagi yumshoq soya */}
-          <ellipse cx="0" cy="205" rx="130" ry="16" fill="#000" opacity=".45" filter="url(#jBlur)" />
-          <g filter="url(#jDrop)">
+          <ellipse cx="0" cy="205" rx="140" ry="20" fill="url(#jGround)" />
+          <g>
             <use href="#jerseyShape" fill={shirt} stroke="#0A0F26" strokeWidth="6" strokeLinejoin="round" />
           </g>
           <g clipPath="url(#jerseyClip)">
@@ -31,9 +31,9 @@ function Kit({ cls, place, shirt, ink, trim, name, num, numY, stripes, outline, 
             {/* 3D: yon tomonlar qorayadi, chap-yuqoridan nur tushadi, mato burmalari */}
             <use href="#jerseyShape" fill="url(#jShade)" />
             <use href="#jerseyShape" fill="url(#jLight)" />
-            <path d="M-72,-110 Q-40,10 -82,172 M62,-112 Q92,20 66,174 M-8,-30 Q8,70 -6,182" fill="none" stroke="#000" strokeOpacity=".2" strokeWidth="10" strokeLinecap="round" filter="url(#jBlurS)" />
-            <path d="M-92,-148 Q-44,-120 -26,-50" fill="none" stroke="#fff" strokeOpacity=".3" strokeWidth="14" strokeLinecap="round" filter="url(#jBlurS)" />
-            <path d="M-115,160 Q0,178 115,160" fill="none" stroke="#000" strokeOpacity=".18" strokeWidth="10" filter="url(#jBlurS)" />
+            <path d="M-72,-110 Q-40,10 -82,172 M62,-112 Q92,20 66,174 M-8,-30 Q8,70 -6,182" fill="none" stroke="#000" strokeOpacity=".2" strokeWidth="10" strokeLinecap="round" />
+            <path d="M-92,-148 Q-44,-120 -26,-50" fill="none" stroke="#fff" strokeOpacity=".3" strokeWidth="14" strokeLinecap="round" />
+            <path d="M-115,160 Q0,178 115,160" fill="none" stroke="#000" strokeOpacity=".18" strokeWidth="10" />
           </g>
           {/* V shaklidagi yoqa */}
           <path d="M-45,-191 Q0,-146 45,-191" fill="none" stroke={trim} strokeWidth="16" strokeLinecap="round" />
@@ -111,10 +111,8 @@ export default function Hero({ ready }) {
                 <stop offset="0" stopColor="#fff" stopOpacity=".3" /><stop offset=".45" stopColor="#fff" stopOpacity="0" />
                 <stop offset="1" stopColor="#000" stopOpacity=".28" />
               </linearGradient>
-              <filter id="jBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9" /></filter>
-              <filter id="jDrop" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="10" dy="16" stdDeviation="12" floodColor="#000" floodOpacity=".5" /></filter>
+              <radialGradient id="jGround"><stop offset="0" stopColor="#000" stopOpacity=".55" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>
               <clipPath id="jerseyClip"><use href="#jerseyShape" /></clipPath>
-              <filter id="jBlurS" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4" /></filter>
               <path id="jerseyShape" d="M-45,-191 Q0,-146 45,-191 L110,-171 L185,-91 L145,-51 L115,-79 L115,179 Q0,191 -115,179 L-115,-79 L-145,-51 L-185,-91 L-110,-171 Z" />
             </defs>
             <ellipse cx="240" cy="330" rx="230" ry="90" fill="url(#heroGlow)" />

@@ -153,6 +153,31 @@ const uz = {
     phone: "Oʻz formangni yarat",
   },
   footer: "Oʻz formangni yarat · © 2026 Formo",
+  privacy: {
+    link: "Maxfiylik siyosati",
+    title: "Maxfiylik siyosati",
+    kicker: "Maxfiylik",
+    updated: "Oxirgi yangilanish: 3-dekabr, 2026-yil",
+    intro: "Ushbu siyosat Formo sayti, Telegram orqali buyurtma va Formo ilovasidan foydalanganingizda shaxsiy maʼlumotlaringiz bilan qanday ishlashimizni tushuntiradi. Formo xizmatidan foydalanib, siz shu shartlarga rozilik bildirasiz.",
+    contact: "Telegram orqali yozing",
+    contactTitle: "Savollar qoldimi?",
+    contactText: "Maxfiylik yoki maʼlumotlaringiz boʻyicha istalgan savol bilan Telegram orqali yozing — tez javob beramiz.",
+    highlights: [
+      { title: "Maʼlumot sotilmaydi", text: "Faqat buyurtmani bajarish uchun ishlatamiz" },
+      { title: "Cookie va kuzatuv yoʻq", text: "Saytda reklama yoki trekerlar ishlamaydi" },
+      { title: "Istalgan vaqt oʻchirish", text: "Bitta xabar orqali maʼlumotlaringizni oʻchiramiz" },
+    ],
+    sections: [
+      { title: "Qanday maʼlumotlarni yigʻamiz", text: ["Buyurtma berganingizda biz faqat ishni bajarish uchun kerakli maʼlumotlarni soʻraymiz:"], list: ["Ism va telefon raqami — buyurtmani tasdiqlash va siz bilan bogʻlanish uchun", "Yetkazib berish manzili", "Forma dizayni: yozuv, raqam, rang, logo va oʻlchamlar", "Telegramdagi yozishmalarimiz", "Ilovada: akkaunt maʼlumotlari va buyurtmalar tarixi"] },
+      { title: "Maʼlumotlardan qanday foydalanamiz", text: ["Maʼlumotlaringiz formani tayyorlash, yetkazib berish, buyurtma holati haqida xabar berish va savollaringizga javob berish uchun ishlatiladi. Biz shaxsiy maʼlumotlaringizni sotmaymiz va reklama maqsadida uchinchi shaxslarga bermaymiz."] },
+      { title: "Kimlar bilan ulashamiz", text: ["Maʼlumotlar faqat buyurtmani bajarish uchun zarur boʻlgan hamkorlarga beriladi: tikuv sexi forma dizaynini, kuryer esa ism, telefon va manzilni oladi. Qonun talab qilgan hollarda vakolatli davlat organlariga taqdim etilishi mumkin."] },
+      { title: "Sayt va cookie fayllari", text: ["Formo sayti cookie fayllari, reklama yoki kuzatuv tizimlaridan foydalanmaydi. Xosting provayderi xavfsizlik va barqaror ishlash uchun standart texnik jurnallarni (IP manzil, brauzer turi) qisqa muddat saqlashi mumkin."] },
+      { title: "Saqlash va himoya", text: ["Maʼlumotlarni buyurtma bajarilishi, kafolat va hisob-kitob uchun kerak boʻlgan muddatgacha saqlaymiz, soʻngra oʻchiramiz. Ularga faqat buyurtma bilan ishlaydigan xodimlar kira oladi."] },
+      { title: "Sizning huquqlaringiz", text: ["Siz istalgan vaqtda oʻzingiz haqingizdagi maʼlumotlarni koʻrish, tuzatish yoki oʻchirishni soʻrashingiz mumkin. Buning uchun bizga Telegram orqali yozing — soʻrovingizni qisqa muddatda koʻrib chiqamiz."] },
+      { title: "Bolalar", text: ["16 yoshgacha boʻlgan bolalar uchun buyurtmani ota-onasi yoki vasiysi rasmiylashtirishi kerak."] },
+      { title: "Oʻzgarishlar", text: ["Siyosat yangilanishi mumkin. Yangi tahrir shu sahifada eʼlon qilinadi va yuqoridagi sana oʻzgaradi."] },
+    ],
+  },
 };
 
 const ru = {
@@ -302,6 +327,31 @@ const ru = {
     phone: "Создай свою форму",
   },
   footer: "Создай свою форму · © 2026 Formo",
+  privacy: {
+    link: "Политика конфиденциальности",
+    title: "Политика конфиденциальности",
+    kicker: "Конфиденциальность",
+    updated: "Последнее обновление: 3 декабря 2026 г.",
+    intro: "Эта политика объясняет, как мы обращаемся с вашими персональными данными, когда вы пользуетесь сайтом Formo, заказываете через Telegram или в приложении Formo. Пользуясь Formo, вы соглашаетесь с этими условиями.",
+    contact: "Написать в Telegram",
+    contactTitle: "Остались вопросы?",
+    contactText: "Напишите нам в Telegram по любому вопросу о конфиденциальности и ваших данных — ответим быстро.",
+    highlights: [
+      { title: "Данные не продаются", text: "Используем их только для выполнения заказа" },
+      { title: "Без cookie и слежки", text: "На сайте нет рекламы и трекеров" },
+      { title: "Удаление в любой момент", text: "Удалим ваши данные по одному сообщению" },
+    ],
+    sections: [
+      { title: "Какие данные мы собираем", text: ["При заказе мы запрашиваем только то, что нужно для выполнения работы:"], list: ["Имя и номер телефона — чтобы подтвердить заказ и связаться с вами", "Адрес доставки", "Дизайн формы: надписи, номер, цвет, логотип и размеры", "Нашу переписку в Telegram", "В приложении: данные аккаунта и история заказов"] },
+      { title: "Как мы используем данные", text: ["Данные нужны, чтобы изготовить и доставить форму, сообщать о статусе заказа и отвечать на ваши вопросы. Мы не продаём персональные данные и не передаём их третьим лицам для рекламы."] },
+      { title: "С кем мы делимся данными", text: ["Только с партнёрами, без которых заказ не выполнить: швейный цех получает дизайн формы, курьер — имя, телефон и адрес. В случаях, предусмотренных законом, данные могут быть переданы уполномоченным государственным органам."] },
+      { title: "Сайт и cookie", text: ["Сайт Formo не использует cookie, рекламные и следящие системы. Хостинг-провайдер может недолго хранить стандартные технические журналы (IP-адрес, тип браузера) для безопасности и стабильной работы."] },
+      { title: "Хранение и защита", text: ["Мы храним данные столько, сколько нужно для выполнения заказа, гарантии и отчётности, а затем удаляем. Доступ к ним есть только у сотрудников, работающих с заказами."] },
+      { title: "Ваши права", text: ["Вы можете в любой момент запросить просмотр, исправление или удаление своих данных. Напишите нам в Telegram — мы быстро рассмотрим запрос."] },
+      { title: "Дети", text: ["Заказ для детей младше 16 лет должен оформлять родитель или опекун."] },
+      { title: "Изменения", text: ["Политика может обновляться. Новая редакция публикуется на этой странице, а дата вверху меняется."] },
+    ],
+  },
 };
 
 const en = {
@@ -451,6 +501,31 @@ const en = {
     phone: "Design your own kit",
   },
   footer: "Design your own kit · © 2026 Formo",
+  privacy: {
+    link: "Privacy policy",
+    title: "Privacy policy",
+    kicker: "Privacy",
+    updated: "Last updated: December 3, 2026",
+    intro: "This policy explains how we handle your personal data when you use the Formo website, order through Telegram or use the Formo app. By using Formo you agree to these terms.",
+    contact: "Message us on Telegram",
+    contactTitle: "Still have questions?",
+    contactText: "Message us on Telegram about anything related to privacy or your data and we will get back to you quickly.",
+    highlights: [
+      { title: "We never sell data", text: "Used only to fulfil your order" },
+      { title: "No cookies or tracking", text: "No ads or trackers on the site" },
+      { title: "Delete anytime", text: "One message and your data is gone" },
+    ],
+    sections: [
+      { title: "What we collect", text: ["When you order, we only ask for what we need to do the job:"], list: ["Name and phone number, to confirm the order and reach you", "Delivery address", "Kit design: lettering, number, colors, logo and sizes", "Our conversation on Telegram", "In the app: account details and order history"] },
+      { title: "How we use it", text: ["We use your data to make and deliver your kit, keep you updated on the order and answer your questions. We never sell personal data or share it with third parties for advertising."] },
+      { title: "Who we share it with", text: ["Only with partners we need to fulfil the order: the sewing workshop receives the kit design, and the courier receives your name, phone and address. Where the law requires it, data may be disclosed to the relevant authorities."] },
+      { title: "Website and cookies", text: ["The Formo website does not use cookies, advertising or tracking tools. Our hosting provider may briefly keep standard technical logs (IP address, browser type) for security and reliability."] },
+      { title: "Retention and security", text: ["We keep data only as long as needed for the order, warranty and accounting, then delete it. Only staff who handle orders can access it."] },
+      { title: "Your rights", text: ["You can ask to see, correct or delete your data at any time. Message us on Telegram and we will handle the request promptly."] },
+      { title: "Children", text: ["Orders for children under 16 must be placed by a parent or guardian."] },
+      { title: "Changes", text: ["We may update this policy. The new version will be posted on this page with a new date at the top."] },
+    ],
+  },
 };
 
 export const DICT = { uz, ru, en };
@@ -462,6 +537,7 @@ export function langFromPath(pathname = "/") {
   const first = pathname.split("/")[1];
   return DICT[first] ? first : "uz";
 }
+
 
 const Ctx = createContext({ lang: "uz", t: uz, setLang: () => {} });
 

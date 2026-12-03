@@ -14,7 +14,7 @@ export function Features() {
         <SecHead kicker={F.kicker} title={F.title}>{F.lead}</SecHead>
         <div className="grid grid-cols-2 gap-x-[clamp(24px,5vw,72px)] max-[700px]:grid-cols-1">
           {F.items.map((f, i) => (
-            <Reveal as="article" key={f.title} delay={(i % 2) * 90}
+            <Reveal as="article" key={i} delay={(i % 2) * 90}
               className="group relative pt-[26px] pb-[30px] border-t border-line before:content-[''] before:absolute before:-top-px before:left-0 before:h-px before:w-0 before:bg-accent before:transition-[width] before:duration-500 hover:before:w-full">
               <span aria-hidden="true" className="absolute top-[26px] right-0 font-display font-semibold text-sm text-muted transition-colors duration-300 group-hover:text-accent">0{i + 1}</span>
               <h3 className="font-display font-semibold text-xl leading-tight tracking-[-.01em] m-0 mb-2.5 pr-10 transition-colors duration-300 group-hover:text-accent">{f.title}</h3>
@@ -33,14 +33,14 @@ export function Steps() {
     <section id="qanday" className={section}>
       <div className={wrap}>
         <SecHead kicker={S.kicker} title={S.title} />
-        <ol className="list-none m-0 p-0 grid grid-cols-4 max-[1000px]:grid-cols-2 max-[1000px]:gap-y-9 max-[560px]:grid-cols-1">
+        <ol className="list-none m-0 p-0 grid grid-cols-4 gap-4 max-[1000px]:grid-cols-2 max-[560px]:grid-cols-1">
           {S.items.map((s, i) => (
-            <Reveal as="li" key={s.title} delay={i * 110}
-              className="group flex flex-col gap-2 min-w-0 py-1 pr-7 pl-6 border-l border-line
-                first:pl-0 first:border-l-0 max-[1000px]:odd:pl-0 max-[1000px]:odd:border-l-0
-                max-[560px]:pl-[18px]! max-[560px]:pr-0 max-[560px]:border-l-2!"
+            <Reveal as="li" key={i} delay={i * 110}
+              className="group relative flex flex-col gap-2 min-w-0 p-6 rounded-3xl border border-line bg-gradient-to-b from-surface to-bg2
+                shadow-[0_18px_40px_-24px_rgb(0_0_0/.8)] transition-[transform,border-color,box-shadow] duration-300
+                hover:-translate-y-1.5 hover:border-accent/50 hover:shadow-[0_26px_50px_-22px_rgb(242_163_58/.35)]"
             >
-              <span className="font-display font-extrabold text-[56px] leading-none text-accent mb-3.5 origin-left transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-110 max-[560px]:text-[40px]">{i + 1}</span>
+              <span className="font-display font-extrabold text-[56px] leading-none text-accent mb-3.5 origin-left transition-transform duration-300 group-hover:scale-110 max-[560px]:text-[40px]">{i + 1}</span>
               <h3 className="font-display font-semibold text-[17px] leading-tight m-0">{s.title}</h3>
               <p className="m-0 text-muted text-[15.5px] font-medium">{s.text}</p>
             </Reveal>
@@ -102,7 +102,10 @@ export function Footer() {
     <footer className="border-t border-line py-14">
       <div className={`${wrap} flex flex-wrap justify-between items-center gap-x-8 gap-y-6`}>
         <Logo size="xl" label={t.logoTop} />
-        <p className="m-0 text-muted text-sm font-semibold">{t.footer}</p>
+        <div className="flex flex-col items-end gap-2 max-[640px]:items-start">
+          <a href="#maxfiylik" className="text-sm font-semibold text-ink underline decoration-line underline-offset-4 transition-colors hover:text-accent hover:decoration-accent">{t.privacy.link}</a>
+          <p className="m-0 text-muted text-sm font-semibold">{t.footer}</p>
+        </div>
       </div>
     </footer>
   );
