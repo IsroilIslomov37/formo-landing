@@ -1,7 +1,7 @@
 import Reveal from "./Reveal.jsx";
-import { useLang } from "../i18n.jsx";
+import { pagePath, useLang } from "../i18n.jsx";
 import { TELEGRAM } from "../data.js";
-import { wrap, section, kicker, btnAccent } from "../ui.jsx";
+import { wrap, section, kicker, btnAccent, btnQuiet } from "../ui.jsx";
 
 const num = (i) => String(i + 1).padStart(2, "0");
 
@@ -12,16 +12,17 @@ const ICONS = [
   <path key="2" d="M5 7h14M10 11v6m4-6v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3" />,
 ];
 
-// Landing ichidagi maxfiylik siyosati: chapda qisqacha, o'ngda ochiladigan bandlar. Matnlar i18n.jsx dagi `privacy` da.
+// /privacy/ sahifasi: chapda qisqacha, o'ngda ochiladigan bandlar. Matnlar i18n.jsx dagi `privacy` da.
 export default function Privacy() {
-  const P = useLang().t.privacy;
+  const { t, lang } = useLang();
+  const P = t.privacy;
   return (
-    <section id="maxfiylik" className={`pt-[clamp(64px,9vw,128px)] ${section}`}>
+    <section className={`pt-[clamp(40px,6vw,88px)] ${section}`}>
       <div className={`${wrap} grid grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)] gap-[clamp(28px,5vw,80px)] items-start max-[960px]:grid-cols-1`}>
         <Reveal className="@container sticky top-[calc(var(--header-h)+32px)] max-[960px]:static">
           <span className={kicker}>{P.kicker}</span>
           {/* ruscha "конфиденциальности" (~14em) ustun kengligiga qarab kichrayadi, butunligicha sig'adi */}
-          <h2 className="font-display font-bold text-[clamp(26px,3vw,46px)] leading-[1.08] tracking-[-.03em] mt-4 mb-4 text-balance break-words [:lang(ru)_&]:text-[min(46px,6.8cqi)]">{P.title}</h2>
+          <h1 className="font-display font-bold text-[clamp(26px,3vw,46px)] leading-[1.08] tracking-[-.03em] mt-4 mb-4 text-balance break-words [:lang(ru)_&]:text-[min(46px,6.8cqi)]">{P.title}</h1>
           <p className="m-0 text-muted font-medium max-w-[34em]">{P.intro}</p>
           <span className="inline-flex items-center gap-2 mt-6 px-3.5 py-2 rounded-full border border-line bg-surface/60 text-[13px] font-semibold text-muted">
             <i className="w-2 h-2 rounded-full bg-teal"></i>{P.updated}
@@ -71,7 +72,10 @@ export default function Privacy() {
                 <b className="block font-display font-semibold text-lg leading-tight mb-1.5">{P.contactTitle}</b>
                 <span className="block text-muted text-[15px] font-medium">{P.contactText}</span>
               </div>
-              <a className={btnAccent} href={TELEGRAM} target="_blank" rel="noopener noreferrer">{P.contact}</a>
+              <div className="flex flex-wrap gap-3">
+                <a className={btnAccent} href={TELEGRAM} target="_blank" rel="noopener noreferrer">{P.contact}</a>
+                <a className={btnQuiet} href={pagePath(lang, "delete-account")}>{t.deleteAccount.link}</a>
+              </div>
             </div>
           </Reveal>
         </div>

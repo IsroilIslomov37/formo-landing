@@ -165,7 +165,7 @@ const uz = {
     highlights: [
       { title: "Maʼlumot sotilmaydi", text: "Faqat buyurtmani bajarish uchun ishlatamiz" },
       { title: "Cookie va kuzatuv yoʻq", text: "Saytda reklama yoki trekerlar ishlamaydi" },
-      { title: "Istalgan vaqt oʻchirish", text: "Bitta xabar orqali maʼlumotlaringizni oʻchiramiz" },
+      { title: "Istalgan vaqt oʻchirish", text: "Akkauntni telefon raqam va Telegram kodi bilan oʻzingiz oʻchirasiz" },
     ],
     sections: [
       { title: "Qanday maʼlumotlarni yigʻamiz", text: ["Buyurtma berganingizda biz faqat ishni bajarish uchun kerakli maʼlumotlarni soʻraymiz:"], list: ["Ism va telefon raqami — buyurtmani tasdiqlash va siz bilan bogʻlanish uchun", "Yetkazib berish manzili", "Forma dizayni: yozuv, raqam, rang, logo va oʻlchamlar", "Telegramdagi yozishmalarimiz", "Ilovada: akkaunt maʼlumotlari va buyurtmalar tarixi"] },
@@ -173,10 +173,35 @@ const uz = {
       { title: "Kimlar bilan ulashamiz", text: ["Maʼlumotlar faqat buyurtmani bajarish uchun zarur boʻlgan hamkorlarga beriladi: tikuv sexi forma dizaynini, kuryer esa ism, telefon va manzilni oladi. Qonun talab qilgan hollarda vakolatli davlat organlariga taqdim etilishi mumkin."] },
       { title: "Sayt va cookie fayllari", text: ["Formo sayti cookie fayllari, reklama yoki kuzatuv tizimlaridan foydalanmaydi. Xosting provayderi xavfsizlik va barqaror ishlash uchun standart texnik jurnallarni (IP manzil, brauzer turi) qisqa muddat saqlashi mumkin."] },
       { title: "Saqlash va himoya", text: ["Maʼlumotlarni buyurtma bajarilishi, kafolat va hisob-kitob uchun kerak boʻlgan muddatgacha saqlaymiz, soʻngra oʻchiramiz. Ularga faqat buyurtma bilan ishlaydigan xodimlar kira oladi."] },
-      { title: "Sizning huquqlaringiz", text: ["Siz istalgan vaqtda oʻzingiz haqingizdagi maʼlumotlarni koʻrish, tuzatish yoki oʻchirishni soʻrashingiz mumkin. Buning uchun bizga Telegram orqali yozing — soʻrovingizni qisqa muddatda koʻrib chiqamiz."] },
+      { title: "Sizning huquqlaringiz", text: ["Siz istalgan vaqtda oʻzingiz haqingizdagi maʼlumotlarni koʻrish, tuzatish yoki oʻchirishni soʻrashingiz mumkin. Buning uchun bizga Telegram orqali yozing — soʻrovingizni qisqa muddatda koʻrib chiqamiz. Akkauntni esa «Akkauntni oʻchirish» sahifasida oʻzingiz oʻchira olasiz."] },
       { title: "Bolalar", text: ["16 yoshgacha boʻlgan bolalar uchun buyurtmani ota-onasi yoki vasiysi rasmiylashtirishi kerak."] },
       { title: "Oʻzgarishlar", text: ["Siyosat yangilanishi mumkin. Yangi tahrir shu sahifada eʼlon qilinadi va yuqoridagi sana oʻzgaradi."] },
     ],
+  },
+  deleteAccount: {
+    link: "Akkauntni oʻchirish",
+    kicker: "Akkaunt",
+    title: "Akkauntni oʻchirish",
+    intro: "Formo ilovasidagi akkauntingizni shu yerda oʻchirishingiz mumkin. Telefon raqamingizni kiriting, Telegram botimiz yuborgan kodni tasdiqlang — akkaunt darhol oʻchiriladi.",
+    deleted: ["Profil: ism, jins, yosh, boʻy, vazn, rasm va telefon raqami", "Manzillar, savat, sevimlilar va barcha kirish sessiyalari", "Telegram ulanishi va bildirishnomalar"],
+    deletedTitle: "Nima oʻchiriladi",
+    keptTitle: "Nima saqlanadi",
+    kept: "Buyurtma yozuvlari buxgalteriya va qonun talablari uchun anonim holda saqlanadi. Toʻlanmagan buyurtmalar bekor qilinadi. Faol (yetkazilmagan) buyurtma boʻlsa, akkauntni u yetkazilgandan keyin oʻchirish mumkin.",
+    phoneLabel: "Telefon raqami",
+    phoneHint: "Akkaunt ochilgan raqam",
+    confirm: "Akkaunt va maʼlumotlarim qaytarib boʻlmas tarzda oʻchirilishini tushunaman",
+    send: "Kod olish",
+    step2: "Telegram botni oching, «Start» ni bosing va raqamingizni ulashing — bot 5 xonali kod yuboradi.",
+    openBot: "Telegram botni ochish",
+    codeLabel: "Telegramdagi kod",
+    submit: "Akkauntni oʻchirish",
+    back: "Raqamni oʻzgartirish",
+    busy: "Kuting…",
+    doneTitle: "Akkaunt oʻchirildi",
+    doneText: "Maʼlumotlaringiz oʻchirildi. Shu raqam bilan istalgan vaqt yangi akkaunt ochishingiz mumkin.",
+    home: "Bosh sahifaga",
+    errNetwork: "Server bilan bogʻlanib boʻlmadi. Internetni tekshirib, qayta urinib koʻring.",
+    errPhone: "Raqamni +998 90 123 45 67 koʻrinishida kiriting",
   },
 };
 
@@ -339,7 +364,7 @@ const ru = {
     highlights: [
       { title: "Данные не продаются", text: "Используем их только для выполнения заказа" },
       { title: "Без cookie и слежки", text: "На сайте нет рекламы и трекеров" },
-      { title: "Удаление в любой момент", text: "Удалим ваши данные по одному сообщению" },
+      { title: "Удаление в любой момент", text: "Удалите аккаунт сами по номеру телефона и коду из Telegram" },
     ],
     sections: [
       { title: "Какие данные мы собираем", text: ["При заказе мы запрашиваем только то, что нужно для выполнения работы:"], list: ["Имя и номер телефона — чтобы подтвердить заказ и связаться с вами", "Адрес доставки", "Дизайн формы: надписи, номер, цвет, логотип и размеры", "Нашу переписку в Telegram", "В приложении: данные аккаунта и история заказов"] },
@@ -347,10 +372,35 @@ const ru = {
       { title: "С кем мы делимся данными", text: ["Только с партнёрами, без которых заказ не выполнить: швейный цех получает дизайн формы, курьер — имя, телефон и адрес. В случаях, предусмотренных законом, данные могут быть переданы уполномоченным государственным органам."] },
       { title: "Сайт и cookie", text: ["Сайт Formo не использует cookie, рекламные и следящие системы. Хостинг-провайдер может недолго хранить стандартные технические журналы (IP-адрес, тип браузера) для безопасности и стабильной работы."] },
       { title: "Хранение и защита", text: ["Мы храним данные столько, сколько нужно для выполнения заказа, гарантии и отчётности, а затем удаляем. Доступ к ним есть только у сотрудников, работающих с заказами."] },
-      { title: "Ваши права", text: ["Вы можете в любой момент запросить просмотр, исправление или удаление своих данных. Напишите нам в Telegram — мы быстро рассмотрим запрос."] },
+      { title: "Ваши права", text: ["Вы можете в любой момент запросить просмотр, исправление или удаление своих данных. Напишите нам в Telegram — мы быстро рассмотрим запрос. Аккаунт можно удалить самостоятельно на странице «Удаление аккаунта»."] },
       { title: "Дети", text: ["Заказ для детей младше 16 лет должен оформлять родитель или опекун."] },
       { title: "Изменения", text: ["Политика может обновляться. Новая редакция публикуется на этой странице, а дата вверху меняется."] },
     ],
+  },
+  deleteAccount: {
+    link: "Удаление аккаунта",
+    kicker: "Аккаунт",
+    title: "Удаление аккаунта",
+    intro: "Здесь можно удалить аккаунт приложения Formo. Введите номер телефона и подтвердите код, который пришлёт наш Telegram-бот, — аккаунт будет удалён сразу.",
+    deleted: ["Профиль: имя, пол, возраст, рост, вес, фото и номер телефона", "Адреса, корзина, избранное и все сессии входа", "Привязка Telegram и уведомления"],
+    deletedTitle: "Что удаляется",
+    keptTitle: "Что сохраняется",
+    kept: "Записи о заказах хранятся в обезличенном виде для бухгалтерии и требований закона. Неоплаченные заказы отменяются. При активном (не доставленном) заказе аккаунт можно удалить после его доставки.",
+    phoneLabel: "Номер телефона",
+    phoneHint: "Номер, на который открыт аккаунт",
+    confirm: "Я понимаю, что аккаунт и мои данные будут удалены безвозвратно",
+    send: "Получить код",
+    step2: "Откройте Telegram-бота, нажмите «Start» и поделитесь номером — бот пришлёт 5-значный код.",
+    openBot: "Открыть Telegram-бота",
+    codeLabel: "Код из Telegram",
+    submit: "Удалить аккаунт",
+    back: "Изменить номер",
+    busy: "Подождите…",
+    doneTitle: "Аккаунт удалён",
+    doneText: "Ваши данные удалены. С этим номером можно в любой момент открыть новый аккаунт.",
+    home: "На главную",
+    errNetwork: "Не удалось связаться с сервером. Проверьте интернет и попробуйте ещё раз.",
+    errPhone: "Введите номер в формате +998 90 123 45 67",
   },
 };
 
@@ -513,7 +563,7 @@ const en = {
     highlights: [
       { title: "We never sell data", text: "Used only to fulfil your order" },
       { title: "No cookies or tracking", text: "No ads or trackers on the site" },
-      { title: "Delete anytime", text: "One message and your data is gone" },
+      { title: "Delete anytime", text: "Delete your account yourself with your phone and a Telegram code" },
     ],
     sections: [
       { title: "What we collect", text: ["When you order, we only ask for what we need to do the job:"], list: ["Name and phone number, to confirm the order and reach you", "Delivery address", "Kit design: lettering, number, colors, logo and sizes", "Our conversation on Telegram", "In the app: account details and order history"] },
@@ -521,10 +571,35 @@ const en = {
       { title: "Who we share it with", text: ["Only with partners we need to fulfil the order: the sewing workshop receives the kit design, and the courier receives your name, phone and address. Where the law requires it, data may be disclosed to the relevant authorities."] },
       { title: "Website and cookies", text: ["The Formo website does not use cookies, advertising or tracking tools. Our hosting provider may briefly keep standard technical logs (IP address, browser type) for security and reliability."] },
       { title: "Retention and security", text: ["We keep data only as long as needed for the order, warranty and accounting, then delete it. Only staff who handle orders can access it."] },
-      { title: "Your rights", text: ["You can ask to see, correct or delete your data at any time. Message us on Telegram and we will handle the request promptly."] },
+      { title: "Your rights", text: ["You can ask to see, correct or delete your data at any time. Message us on Telegram and we will handle the request promptly. You can also delete your account yourself on the “Delete account” page."] },
       { title: "Children", text: ["Orders for children under 16 must be placed by a parent or guardian."] },
       { title: "Changes", text: ["We may update this policy. The new version will be posted on this page with a new date at the top."] },
     ],
+  },
+  deleteAccount: {
+    link: "Delete account",
+    kicker: "Account",
+    title: "Delete your account",
+    intro: "You can delete your Formo app account here. Enter your phone number and confirm the code our Telegram bot sends you, and the account is deleted right away.",
+    deleted: ["Profile: name, gender, age, height, weight, photo and phone number", "Addresses, cart, favorites and all sign-in sessions", "Telegram link and notifications"],
+    deletedTitle: "What is deleted",
+    keptTitle: "What is kept",
+    kept: "Order records are kept in anonymized form for accounting and legal requirements. Unpaid orders are cancelled. If you have an active (undelivered) order, you can delete the account once it is delivered.",
+    phoneLabel: "Phone number",
+    phoneHint: "The number your account was created with",
+    confirm: "I understand my account and data will be permanently deleted",
+    send: "Get code",
+    step2: "Open the Telegram bot, tap “Start” and share your number. The bot will send you a 5-digit code.",
+    openBot: "Open Telegram bot",
+    codeLabel: "Code from Telegram",
+    submit: "Delete account",
+    back: "Change number",
+    busy: "Please wait…",
+    doneTitle: "Account deleted",
+    doneText: "Your data has been deleted. You can open a new account with this number at any time.",
+    home: "Back to home",
+    errNetwork: "Could not reach the server. Check your connection and try again.",
+    errPhone: "Enter the number as +998 90 123 45 67",
   },
 };
 
@@ -533,24 +608,42 @@ export const DICT = { uz, ru, en };
 // Har bir til o'z manzilida turadi: qidiruv tizimi ularni alohida sahifa sifatida indekslaydi.
 export const PATHS = { uz: "/", ru: "/ru/", en: "/en/" };
 
+// Alohida sahifalar: manzil qismi -> lug'atdagi kalit. Manzil: /privacy/, /ru/privacy/, /en/delete-account/ ...
+export const PAGES = { privacy: "privacy", "delete-account": "deleteAccount" };
+
+export const pagePath = (lang, page) => PATHS[lang] + (page ? page + "/" : "");
+
 export function langFromPath(pathname = "/") {
   const first = pathname.split("/")[1];
   return DICT[first] ? first : "uz";
 }
 
+export function pageFromPath(pathname = "/") {
+  const page = pathname.split("/").filter(Boolean).find((p) => PAGES[p]);
+  return page ?? null;
+}
 
-const Ctx = createContext({ lang: "uz", t: uz, setLang: () => {} });
+// Sahifa sarlavhasi va tavsifi (bosh sahifada — meta'dagi)
+export function pageMeta(lang, page) {
+  const t = DICT[lang];
+  if (!page) return { title: t.meta.title, description: t.meta.description };
+  const p = t[PAGES[page]];
+  return { title: `${p.title} · Formo`, description: p.intro };
+}
+
+const Ctx = createContext({ lang: "uz", t: uz, page: null, setLang: () => {} });
 
 // `initial` — serverda (prerender) til tashqaridan beriladi; brauzerda manzildan olinadi.
-export function LangProvider({ children, initial }) {
+// `page` — alohida sahifa (PAGES kaliti) yoki bosh sahifa uchun null; til almashganda shu sahifada qolinadi.
+export function LangProvider({ children, initial, page = null }) {
   const [lang, setLangState] = useState(() => initial ?? (typeof window === "undefined" ? "uz" : langFromPath(location.pathname)));
 
   const setLang = useCallback((l) => {
     setLangState(l);
-    if (typeof window !== "undefined" && location.pathname !== PATHS[l]) {
-      history.pushState({ lang: l }, "", PATHS[l] + location.hash);
+    if (typeof window !== "undefined" && location.pathname !== pagePath(l, page)) {
+      history.pushState({ lang: l }, "", pagePath(l, page) + location.hash);
     }
-  }, []);
+  }, [page]);
 
   // brauzerning "orqaga" tugmasi tilni ham qaytaradi
   useEffect(() => {
@@ -562,26 +655,27 @@ export function LangProvider({ children, initial }) {
   // til almashganda sarlavha, tavsif, canonical va <html lang> yangilanadi
   useEffect(() => {
     const t = DICT[lang];
+    const m = pageMeta(lang, page);
     document.documentElement.lang = lang;
-    document.title = t.meta.title;
+    document.title = m.title;
     const set = (sel, value) => document.querySelector(sel)?.setAttribute("content", value);
-    set('meta[name="description"]', t.meta.description);
-    set('meta[property="og:title"]', t.meta.title);
-    set('meta[property="og:description"]', t.meta.description);
+    set('meta[name="description"]', m.description);
+    set('meta[property="og:title"]', m.title);
+    set('meta[property="og:description"]', m.description);
     set('meta[property="og:locale"]', t.meta.locale);
     set('meta[property="og:image:alt"]', t.meta.ogAlt);
-    set('meta[name="twitter:title"]', t.meta.title);
-    set('meta[name="twitter:description"]', t.meta.description);
+    set('meta[name="twitter:title"]', m.title);
+    set('meta[name="twitter:description"]', m.description);
     set('meta[name="twitter:image:alt"]', t.meta.ogAlt);
     const canon = document.querySelector('link[rel="canonical"]');
     if (canon) {
-      const url = new URL(PATHS[lang], canon.href).href;
+      const url = new URL(pagePath(lang, page), canon.href).href;
       canon.href = url;
       set('meta[property="og:url"]', url);
     }
-  }, [lang]);
+  }, [lang, page]);
 
-  const value = useMemo(() => ({ lang, t: DICT[lang], setLang }), [lang, setLang]);
+  const value = useMemo(() => ({ lang, t: DICT[lang], page, setLang }), [lang, page, setLang]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

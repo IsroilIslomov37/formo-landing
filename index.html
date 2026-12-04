@@ -11,7 +11,9 @@
   try {
     var bot = /bot|crawl|spider|slurp|lighthouse|headless|prerender|pagespeed|gtmetrix/i.test(navigator.userAgent) || navigator.webdriver;
     var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!bot && !reduce) document.documentElement.classList.add("intro");
+    // /privacy/, /delete-account/ kabi alohida sahifalarda intro yo'q
+    var page = /\/(privacy|delete-account)\/?$/.test(location.pathname);
+    if (!bot && !reduce && !page) document.documentElement.classList.add("intro");
   } catch (e) {}
 })();
 </script>

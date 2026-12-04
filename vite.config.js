@@ -4,4 +4,8 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // dev rejimida API so'rovlari shu server orqali o'tadi (CORS'siz). Boshqa backend: VITE_API_PROXY=http://localhost:3000
+  server: {
+    proxy: { "/api": { target: process.env.VITE_API_PROXY || "https://api.formo.uz", changeOrigin: true } },
+  },
 });

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Logo from "./Logo.jsx";
 import LangSwitch from "./LangSwitch.jsx";
-import { useLang } from "../i18n.jsx";
+import { PATHS, useLang } from "../i18n.jsx";
 import { NAV_HREFS } from "../data.js";
 import { wrap, btnAccent } from "../ui.jsx";
 
@@ -16,8 +16,9 @@ const panelBase = `flex items-center gap-8 min-[1400px]:gap-11 transition-[opaci
 const panelOpen = `max-[1100px]:opacity-100 max-[1100px]:visible max-[1100px]:translate-y-0`;
 const panelShut = `max-[1100px]:opacity-0 max-[1100px]:invisible max-[1100px]:-translate-y-2.5`;
 
-export default function Header({ ready = true }) {
-  const { t } = useLang();
+// minimal — alohida sahifalar uchun: faqat logo (bosh sahifaga) va til tanlagich
+export default function Header({ ready = true, minimal = false }) {
+  const { t, lang } = useLang();
   const [open, setOpen] = useState(false);
   const burger = useRef(null);
   const panel = useRef(null);
@@ -72,8 +73,8 @@ export default function Header({ ready = true }) {
   return (
     <header className={`sticky top-0 z-50 h-[var(--header-h)] bg-bg/95 border-b border-line transition-transform duration-700 ease-out ${ready ? "" : "-translate-y-full"}`}>
       <div className={`${wrap} h-full flex items-center justify-between gap-5 min-[1280px]:gap-12`}>
-        <Logo label={t.logoHome} />
-        <nav className="flex items-center gap-9 min-[1400px]:gap-12 max-[1100px]:gap-2.5" aria-label={t.navAria}>
+        <Logo label={t.logoHome} href={minimal ? PATHS[lang] : undefined} />
+        {minimal ? <LangSwitch /> : <nav className="flex items-center gap-9 min-[1400px]:gap-12 max-[1100px]:gap-2.5" aria-label={t.navAria}>
           <div
             id="navLinks" ref={panel}
             className={`${panelBase} ${open ? panelOpen : panelShut}`}
@@ -100,7 +101,7 @@ export default function Header({ ready = true }) {
             <span className="block w-5 h-0.5 rounded-sm bg-ink transition duration-200 group-aria-expanded:opacity-0"></span>
             <span className="block w-5 h-0.5 rounded-sm bg-ink transition duration-200 group-aria-expanded:-translate-y-[7px] group-aria-expanded:-rotate-45"></span>
           </button>
-        </nav>
+        </nav>}
       </div>
       <div ref={bar} aria-hidden="true" className="absolute -bottom-px left-0 h-0.5 w-full origin-left scale-x-0 bg-accent"></div>
     </header>
