@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 import { SITE_URL, TELEGRAM_URL } from "../site.config.js";
 
 const dist = path.resolve("dist");
-const { render, DICT, PATHS } = await import(pathToFileURL(path.resolve("dist-ssr/entry-server.js")).href);
+const { render, DICT, PATHS, PAGES, pagePath, pageMeta } = await import(pathToFileURL(path.resolve("dist-ssr/entry-server.js")).href);
 
 let template = fs.readFileSync(path.join(dist, "index.html"), "utf8");
 
@@ -14,7 +14,7 @@ let template = fs.readFileSync(path.join(dist, "index.html"), "utf8");
 template = template.replace(/<link rel="stylesheet"[^>]*href="(\/assets\/[^"]+\.css)"[^>]*>/, (_, href) => `<style>${fs.readFileSync(path.join(dist, href), "utf8")}</style>`);
 const LANGS = Object.keys(PATHS);
 const OG_IMAGE = `${SITE_URL}/og.png`;
-const url = (lang) => SITE_URL + PATHS[lang];
+const url = (lang, page = null) => SITE_URL + pagePath(lang, page);
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const meta = (attr, key, value) => `<meta ${attr}="${key}" content="${esc(value)}">`;
@@ -62,22 +62,22 @@ function jsonLd(lang) {
   };
 }
 
-function seoBlock(lang) {
-  const t = DICT[lang].meta;
+function seoBlock(lang, page) {
+  const t = { ...DICT[lang].meta, ...pageMeta(lang, page) };
   const others = LANGS.filter((l) => l !== lang);
   return [
     `<title>${esc(t.title)}</title>`,
     meta("name", "description", t.description),
     meta("name", "keywords", t.keywords),
     meta("http-equiv", "content-language", lang),
-    `<link rel="canonical" href="${url(lang)}">`,
-    ...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${url(l)}">`),
-    `<link rel="alternate" hreflang="x-default" href="${url("uz")}">`,
+    `<link rel="canonical" href="${url(lang, page)}">`,
+    ...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${url(l, page)}">`),
+    `<link rel="alternate" hreflang="x-default" href="${url("uz", page)}">`,
     meta("property", "og:type", "website"),
     meta("property", "og:site_name", "Formo"),
     meta("property", "og:locale", t.locale),
     ...others.map((l) => meta("property", "og:locale:alternate", DICT[l].meta.locale)),
-    meta("property", "og:url", url(lang)),
+    meta("property", "og:url", url(lang, page)),
     meta("property", "og:title", t.title),
     meta("property", "og:description", t.description),
     meta("property", "og:image", OG_IMAGE),
@@ -91,35 +91,37 @@ function seoBlock(lang) {
     meta("name", "twitter:description", t.description),
     meta("name", "twitter:image", OG_IMAGE),
     meta("name", "twitter:image:alt", t.ogAlt),
-    `<script type="application/ld+json">${JSON.stringify(jsonLd(lang)).replace(/</g, "\u003c")}</script>`,
+    !page && `<script type="application/ld+json">${JSON.stringify(jsonLd(lang)).replace(/</g, "\u003c")}</script>`,
     fontPreloads(lang),
-  ].join("\n");
+  ].filter(Boolean).join("\n");
 }
 
-for (const lang of LANGS) {
-  const body = render(lang);
-  let html = template
-    .replace(/<html lang="[^"]*">/, `<html lang="${lang}">`)
-    .replace(/<!--seo:start-->[\s\S]*?<!--seo:end-->/, () => seoBlock(lang))
-    .replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
-  const file = lang === "uz" ? path.join(dist, "index.html") : path.join(dist, lang, "index.html");
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, html);
-  console.log(`prerendered ${PATHS[lang]}  (${(html.length / 1024).toFixed(0)} KB)`);
+// Bosh sahifa va alohida sahifalar (/privacy/, /delete-account/) har bir til uchun
+for (const page of [null, ...Object.keys(PAGES)]) {
+  for (const lang of LANGS) {
+    const body = render(lang, page);
+    let html = template
+      .replace(/<html lang="[^"]*">/, `<html lang="${lang}">`)
+      .replace(/<!--seo:start-->[\s\S]*?<!--seo:end-->/, () => seoBlock(lang, page))
+      .replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
+    const file = path.join(dist, pagePath(lang, page), "index.html");
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, html);
+    console.log(`prerendered ${pagePath(lang, page)}  (${(html.length / 1024).toFixed(0)} KB)`);
+  }
 }
 
 const today = new Date().toISOString().slice(0, 10);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-${LANGS.map((l) => `  <url>
-    <loc>${url(l)}</loc>
+${[null, "privacy"].flatMap((page) => LANGS.map((l) => `  <url>
+    <loc>${url(l, page)}</loc>
     <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <image:image><image:loc>${OG_IMAGE}</image:loc></image:image>
-    <priority>${l === "uz" ? "1.0" : "0.9"}</priority>
-${LANGS.map((o) => `    <xhtml:link rel="alternate" hreflang="${o}" href="${url(o)}"/>`).join("\n")}
-    <xhtml:link rel="alternate" hreflang="x-default" href="${url("uz")}"/>
-  </url>`).join("\n")}
+    <changefreq>${page ? "monthly" : "weekly"}</changefreq>
+${page ? "" : `    <image:image><image:loc>${OG_IMAGE}</image:loc></image:image>\n`}    <priority>${page ? "0.3" : l === "uz" ? "1.0" : "0.9"}</priority>
+${LANGS.map((o) => `    <xhtml:link rel="alternate" hreflang="${o}" href="${url(o, page)}"/>`).join("\n")}
+    <xhtml:link rel="alternate" hreflang="x-default" href="${url("uz", page)}"/>
+  </url>`)).join("\n")}
 </urlset>
 `;
 fs.writeFileSync(path.join(dist, "sitemap.xml"), sitemap);

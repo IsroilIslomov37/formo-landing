@@ -3,13 +3,14 @@ import "@fontsource-variable/unbounded";
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/oswald";
 import App from "./App.jsx";
-import { LangProvider } from "./i18n.jsx";
+import { LangProvider, pageFromPath } from "./i18n.jsx";
 import "./styles.css";
 
 const root = document.getElementById("root");
+const page = pageFromPath(location.pathname);
 const app = (
-  <LangProvider>
-    <App />
+  <LangProvider page={page}>
+    <App page={page} />
   </LangProvider>
 );
 

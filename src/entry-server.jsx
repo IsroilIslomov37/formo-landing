@@ -2,13 +2,13 @@ import { renderToString } from "react-dom/server";
 import App from "./App.jsx";
 import { LangProvider } from "./i18n.jsx";
 
-// Build paytida (scripts/prerender.mjs) har bir til uchun tayyor HTML qaytaradi
-export function render(lang) {
+// Build paytida (scripts/prerender.mjs) har bir til va sahifa uchun tayyor HTML qaytaradi
+export function render(lang, page = null) {
   return renderToString(
-    <LangProvider initial={lang}>
-      <App />
+    <LangProvider initial={lang} page={page}>
+      <App page={page} />
     </LangProvider>
   );
 }
 
-export { DICT, PATHS } from "./i18n.jsx";
+export { DICT, PATHS, PAGES, pagePath, pageMeta } from "./i18n.jsx";

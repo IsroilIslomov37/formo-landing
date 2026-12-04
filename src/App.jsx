@@ -6,13 +6,39 @@ import Marquee from "./components/Marquee.jsx";
 import Story from "./components/Story.jsx";
 import Kit from "./components/Kit.jsx";
 import Privacy from "./components/Privacy.jsx";
+import DeleteAccount from "./components/DeleteAccount.jsx";
 import { Features, Steps, Cta, Footer } from "./components/Sections.jsx";
 import { useLang } from "./i18n.jsx";
 
 // serverda useLayoutEffect ogohlantirish beradi, shuning uchun
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-export default function App() {
+// Alohida sahifalar (/privacy/, /delete-account/): intro va landing bo'limlarisiz
+function Page({ page }) {
+  const { t } = useLang();
+  return (
+    <>
+      <a
+        href="#top"
+        className="absolute left-4 top-3 z-[120] -translate-y-20 focus:translate-y-0 px-4 py-2.5 rounded-xl bg-accent text-bg font-display font-semibold text-sm transition-transform"
+      >
+        {t.skipLink}
+      </a>
+      <Header minimal />
+      <main id="top" tabIndex={-1} className="outline-none">
+        {page === "privacy" ? <Privacy /> : <DeleteAccount />}
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+export default function App({ page = null }) {
+  if (page) return <Page page={page} />;
+  return <Landing />;
+}
+
+function Landing() {
   const { t } = useLang();
   // Serverda va birinchi renderda hamma narsa ko'rinadi (qidiruv tizimi va JS'siz foydalanuvchi uchun).
   // Intro kerak bo'lsa (index.html'dagi skript <html class="intro"> qo'yadi), sahifa yashirilib qayta boshlanadi.
@@ -49,7 +75,6 @@ export default function App() {
         <Steps />
         <Kit />
         <Cta />
-        <Privacy />
       </main>
       <Footer />
     </>

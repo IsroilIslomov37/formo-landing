@@ -1,6 +1,10 @@
 // Bot / kanal manzili. Ishga tushirishdan oldin haqiqiysiga almashtiring.
 export const TELEGRAM = "https://t.me/formo_uz";
 
+// Formo backend (mobil ilova bilan bir xil). Boshqa server uchun: VITE_API_URL.
+// Backenddagi FRONTEND_URL (CORS) ro'yxatida shu sayt domeni bo'lishi kerak. Dev'da vite proxy (vite.config.js) ishlatiladi.
+export const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "/api" : "https://api.formo.uz/api")).replace(/\/+$/, "");
+
 // Hikoya bosqichlarining boshlanish sekundi (nomlari i18n.jsx da)
 export const CHAPTERS = [0, 10, 20, 32, 44, 54, 66];
 export const TOTAL = 82;
