@@ -5,8 +5,9 @@ import { PATHS, useLang } from "../i18n.jsx";
 import { NAV_HREFS } from "../data.js";
 import { wrap, btnAccent } from "../ui.jsx";
 
-const linkCls = `whitespace-nowrap text-[12.5px] font-display font-semibold uppercase tracking-[.06em] text-muted no-underline transition-colors hover:text-ink
-  max-[1100px]:text-[17px] max-[1100px]:tracking-[.02em] max-[1100px]:leading-[1.2] max-[1100px]:text-ink max-[1100px]:py-[16px] max-[1100px]:px-0.5 max-[1100px]:border-b max-[1100px]:border-line max-[1100px]:hover:text-accent`;
+const linkCls = `min-w-0 text-[12.5px] font-display font-semibold uppercase tracking-[.06em] text-muted no-underline transition-colors hover:text-ink
+  min-[1101px]:whitespace-nowrap min-[1101px]:max-[1280px]:text-[11.5px] min-[1101px]:max-[1280px]:tracking-[.03em]
+  max-[1100px]:whitespace-normal max-[1100px]:text-[17px] max-[1100px]:tracking-[.02em] max-[1100px]:leading-[1.2] max-[1100px]:text-ink max-[1100px]:py-[16px] max-[1100px]:px-0.5 max-[1100px]:border-b max-[1100px]:border-line max-[1100px]:hover:text-accent`;
 
 const panelBase = `flex items-center gap-7 min-[1360px]:gap-10 transition-[opacity,transform,visibility] duration-200
   max-[1100px]:fixed max-[1100px]:inset-x-0 max-[1100px]:top-[var(--header-h)] max-[1100px]:z-[49] max-[1100px]:flex-col max-[1100px]:items-stretch max-[1100px]:gap-0

@@ -1,140 +1,113 @@
-import { useEffect, useState } from "react";
-import KitCanvas from "./KitCanvas.jsx";
-import Reveal from "./Reveal.jsx";
+import { useEffect, useRef, useState } from "react";
+import StageSvg from "./StageSvg.jsx";
+import useStoryTimeline from "../hooks/useStoryTimeline.js";
+import useAutoplay from "../hooks/useAutoplay.js";
 import { useLang } from "../i18n.jsx";
-import { CATALOG } from "../catalog.js";
-import { FONTS } from "../kit360/render.js";
-import { useKit } from "../kitState.jsx";
-import { wrap, section, btnAccent, SecHead, glassCard } from "../ui.jsx";
+import { CHAPTERS, TOTAL } from "../data.js";
+import { wrap, kicker, btnAccent } from "../ui.jsx";
 
 export default function Story() {
+  const root = useRef(null);
+  const marker = useRef(null);
+  const [active, setActive] = useState(0);
   const { t } = useLang();
   const S = t.story;
-  const K = t.kit;
-  const { teamId, variant, name, number, fontId, shortsNumber, customLogo } = useKit();
-
-  const [active, setActive] = useState(0);
-  const [auto, setAuto] = useState(true);
-
-  const entry = CATALOG.find((c) => c.team.id === teamId) ?? CATALOG[0];
-  const kit = entry.kits.find((k) => k.variant === variant) ?? entry.kits[0];
-  const font = FONTS.find((f) => f.id === fontId) ?? FONTS[0];
-  const shownName = name.trim().replace(/\s+/g, " ") || K.defaultName;
-  const shownNumber = number || "10";
-  const current = S.items[active] ?? S.items[0];
+  const [near, setNear] = useState(false);
 
   useEffect(() => {
-    if (!auto) return;
-    const id = setInterval(() => {
-      setActive((a) => (a + 1) % S.items.length);
-    }, 3600);
-    return () => clearInterval(id);
-  }, [auto, S.items.length]);
+    if (!("IntersectionObserver" in window)) { setNear(true); return; }
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { setNear(true); io.disconnect(); }
+    }, { rootMargin: "0px 0px 120px 0px" });
+    io.observe(root.current);
+    return () => io.disconnect();
+  }, []);
+
+  const tl = useStoryTimeline(root, { markerRef: marker, onChapter: setActive, likesSuffix: t.stage.likes, enabled: near });
+  const auto = useAutoplay(tl);
+
+  function jumpTo(at) {
+    const st = tl.current?.scrollTrigger;
+    if (!st) return;
+    const y = st.start + ((at + 0.8) / TOTAL) * (st.end - st.start);
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
+  }
 
   return (
-    <section id="jarayon" aria-label={S.aria} className={`pt-[clamp(56px,8vw,108px)] ${section}`}>
-      <div className={wrap}>
-        <SecHead
-          kicker={S.kicker}
-          title={S.title}
-          right={
-            <button
-              type="button"
-              aria-pressed={auto}
-              aria-label={auto ? S.pauseAria : S.playAria}
-              onClick={() => setAuto((v) => !v)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-line bg-[#0B1230]/85 text-[12px] font-display font-semibold text-accent cursor-pointer transition-colors hover:border-accent"
-            >
-              <svg className="size-3.5 fill-current" viewBox="0 0 20 20" aria-hidden="true">
-                {auto ? <path d="M5.5 4.5h3v11h-3zM11.5 4.5h3v11h-3z" /> : <path d="M6 4.5v11l9-5.5z" />}
-              </svg>
-              <span>{auto ? S.pause : S.play}</span>
-            </button>
-          }
-        >
-          {S.lead}
-        </SecHead>
+    <section id="jarayon" ref={root} aria-label={S.aria} className="relative h-[1000vh] scroll-mt-[var(--header-h)]">
+      <div className={`sticky top-0 h-svh flex flex-col justify-center gap-[18px] pt-[calc(var(--header-h)+12px)] pb-[18px] max-[860px]:gap-4 max-[860px]:pt-[calc(var(--header-h)+10px)] land:gap-2 land:pt-[calc(var(--header-h)+6px)] land:pb-2`}>
+        <div className={`${wrap} w-full grid grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] gap-[clamp(24px,4vw,56px)] items-center max-[860px]:grid-cols-1 max-[860px]:gap-4 land:grid-cols-2 land:gap-4`}>
+          <div className={`grid items-center max-[860px]:items-start max-[860px]:min-h-[170px] land:items-center land:min-h-0`}>
+            {S.items.map((s, i) => (
+              <article
+                key={i}
+                className={`[grid-area:1/1] flex flex-col gap-4 max-w-[30rem] min-w-0 [&:not(:first-child)]:opacity-0 [&:not(:first-child)]:invisible max-[860px]:gap-2.5`}
+                data-cap
+              >
+                <span className={`${kicker} self-start px-3 py-2 rounded-[10px] bg-accent/10 border border-accent/35 max-[860px]:px-2.5 max-[860px]:py-1.5`}>
+                  {S.step(i + 1, S.chapters[i])}
+                </span>
+                <h2 className={`font-display font-bold text-[clamp(24px,2.9vw,40px)] leading-[1.1] tracking-[-.025em] m-0 text-balance max-[860px]:text-xl land:text-base`}>{s.title}</h2>
+                <p className={`text-[16.5px] font-medium text-muted m-0 text-pretty max-[860px]:text-[14.5px] max-[860px]:leading-normal land:text-xs`}>{s.text}</p>
+                {i === S.items.length - 1 && (
+                  <a className={`${btnAccent} self-start mt-1.5 max-[860px]:px-4! max-[860px]:py-[13px]! max-[860px]:text-[12.5px]!`} href="#buyurtma">
+                    {S.cta}
+                  </a>
+                )}
+              </article>
+            ))}
+          </div>
 
-        <Reveal className="grid grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] max-[900px]:grid-cols-1 gap-5 items-stretch">
-          {/* Chap: 5 ta interaktiv bosqich kartasi */}
-          <div className="flex flex-col gap-2.5" role="tablist" aria-label={S.tapeAria}>
-            {S.items.map((item, i) => {
+          <div
+            className={`justify-self-center w-[min(100%,calc((100svh_-_var(--header-h)_-_120px)*8/7))] aspect-[8/7] max-w-full border border-line rounded-[28px] overflow-hidden bg-bg2 [contain:layout_paint] [transform:translateZ(0)] shadow-[0_30px_70px_-40px_rgba(0,0,0,.7)]
+              max-[860px]:order-first max-[860px]:w-[min(100%,max(240px,calc((100svh_-_var(--header-h)_-_290px)*8/7)))] max-[860px]:rounded-[20px] land:order-none land:w-[min(100%,calc((100svh_-_var(--header-h)_-_70px)*8/7))] land:rounded-xl`}
+          >
+            {near && <StageSvg />}
+          </div>
+        </div>
+
+        <div className={`${wrap} w-full flex gap-2.5 items-stretch`}>
+          <button
+            type="button" aria-pressed={auto.playing} aria-label={auto.playing ? S.pauseAria : S.playAria} onClick={auto.toggle}
+            className={`flex-none inline-flex items-center gap-2 px-4 rounded-[14px] cursor-pointer font-display font-semibold text-[13px] leading-none text-accent bg-transparent border-[1.5px] border-accent transition-colors duration-200 hover:bg-accent/10 max-[860px]:px-3`}
+          >
+            <svg className="size-4 fill-current" viewBox="0 0 20 20" aria-hidden="true">
+              {auto.playing ? <path d="M5.5 4.5h3v11h-3zM11.5 4.5h3v11h-3z" /> : <path d="M6 4.5v11l9-5.5z" />}
+            </svg>
+            <span className="max-[860px]:sr-only">{auto.playing ? S.pause : S.play}</span>
+          </button>
+
+          <nav
+            aria-label={S.tapeAria} onClickCapture={auto.stop}
+            className={`tape relative flex flex-1 min-w-0 h-[46px] bg-surface border border-line rounded-[14px] overflow-hidden max-[860px]:h-12 land:h-8`}
+          >
+            {CHAPTERS.map((at, i) => {
+              const next = CHAPTERS[i + 1] ?? TOTAL;
               const on = i === active;
               return (
                 <button
-                  key={i}
-                  type="button"
-                  role="tab"
-                  aria-selected={on}
-                  onClick={() => { setActive(i); setAuto(false); }}
-                  className={`${glassCard} group text-left p-4 cursor-pointer transition-all duration-300 ${
-                    on
-                      ? "border-accent/70 bg-surface/95 shadow-[0_18px_40px_-20px_rgb(242_163_58/.4)]"
-                      : "hover:border-accent/40 opacity-85 hover:opacity-100"
-                  }`}
+                  key={at} type="button" onClick={() => jumpTo(at)}
+                  style={{ "--g": next - at }}
+                  aria-label={S.stepAria(i + 1, S.chapters[i])}
+                  aria-current={on ? "true" : undefined}
+                  className={`flex-[var(--g)_1_0] min-w-0 flex items-end gap-[7px] px-2.5 pb-2 border-0 border-l border-line first:border-l-0 cursor-pointer font-display font-semibold text-xs leading-none whitespace-nowrap overflow-hidden text-left
+                    max-[860px]:flex-[1_1_0] max-[860px]:px-[7px] max-[860px]:pb-[7px] max-[860px]:text-[11px] max-[420px]:gap-1 max-[420px]:px-1.5 max-[420px]:text-[10px]
+                    ${on
+                      ? `bg-accent/10 text-accent shadow-[inset_0_-2px_0_var(--color-accent)] max-[860px]:grow-[2.8]`
+                      : "bg-transparent text-muted hover:bg-[rgb(150_165_255/.06)]"}`}
                 >
-                  <div className="flex items-center justify-between gap-3">
-                    <span className={`font-display font-bold text-[11px] tracking-[.1em] uppercase ${on ? "text-accent" : "text-muted"}`}>
-                      {S.step(i + 1, S.chapters[i])}
-                    </span>
-                    <span className={`px-2.5 py-1 rounded-full text-[10.5px] font-semibold border ${
-                      on ? "border-accent/50 bg-accent/12 text-accent" : "border-line bg-bg/70 text-muted"
-                    }`}>
-                      {item.badge}
-                    </span>
-                  </div>
-                  <h3 className="m-0 mt-1.5 font-display font-bold text-[16.5px] leading-snug text-ink">{item.title}</h3>
-                  <p className="m-0 mt-1 text-[14px] text-muted font-medium line-clamp-2">{item.text}</p>
+                  <b className={`font-bold ${on ? "text-accent" : "text-ink"}`}>{i + 1}</b>{" "}
+                  <span className={`overflow-hidden text-ellipsis ${on ? "" : `max-[860px]:hidden`}`}>{S.chapters[i]}</span>
                 </button>
               );
             })}
-          </div>
-
-          {/* O'ng: Jonli forma sahnasi (bosqichga mos burchak va texnik ko'rsatkichlar) */}
-          <div className={`${glassCard} relative overflow-hidden p-6 max-[480px]:p-4 flex flex-col items-center justify-between gap-4 bg-[radial-gradient(420px_360px_at_55%_45%,rgb(128_24_48/.24),rgb(22_34_95/.55)_52%,transparent_76%)]`}>
-            <div className="w-full flex items-center justify-between gap-3">
-              <span className="px-3 py-1.5 rounded-full border border-accent/40 bg-accent/12 text-[11px] font-display font-bold uppercase tracking-[.08em] text-accent">
-                {S.step(active + 1, S.chapters[active])}
-              </span>
-              <span className="text-[12px] font-display font-semibold text-muted truncate">
-                {current.badge}
-              </span>
-            </div>
-
-            <div className="relative w-full max-w-[330px] my-auto">
-              <KitCanvas
-                team={entry.team}
-                variant={kit.variant}
-                frame={current.frame}
-                font={font}
-                scale={0.95}
-                fit
-                name={shownName}
-                number={shownNumber}
-                shortsNumber={shortsNumber ? shownNumber : ""}
-                label={`${S.chapters[active]} — ${shownName} ${shownNumber}`}
-                className="drop-shadow-[0_28px_34px_rgb(0_0_0/.65)] transition-all duration-300"
-              />
-              {customLogo && current.frame === 0 && (
-                <img
-                  src={customLogo.url}
-                  alt={customLogo.name}
-                  className="pointer-events-none absolute left-[53%] top-[24%] w-[11%] aspect-square object-contain rounded-full drop-shadow-[0_2px_6px_rgba(0,0,0,.6)]"
-                />
-              )}
-            </div>
-
-            <div className="w-full flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-line">
-              <div className="min-w-0 flex-1">
-                <b className="block font-display font-bold text-[15px] text-ink truncate">{current.title}</b>
-                <span className="block text-[13px] text-muted truncate">{current.text}</span>
-              </div>
-              <a href="#konstruktor" className={`${btnAccent} px-4! py-3! text-[12px]! rounded-xl!`}>
-                {S.cta} →
-              </a>
-            </div>
-          </div>
-        </Reveal>
+            <span
+              ref={marker}
+              className={`absolute top-0 bottom-0 left-0 w-0.5 -ml-px bg-accent pointer-events-none before:content-[''] before:absolute before:top-0 before:left-1/2 before:-translate-x-1/2 before:border-[6px] before:border-transparent before:border-t-accent max-[860px]:hidden`}
+            ></span>
+          </nav>
+        </div>
       </div>
     </section>
   );

@@ -35,10 +35,11 @@
 @media (max-height: 520px) and (orientation: landscape) { :root { --header-h: 56px; } }
 
 @layer base {
-  html { scroll-behavior: smooth; background: var(--color-bg); }
+  html { scroll-behavior: smooth; background: var(--color-bg); overflow-x: clip; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   body {
     margin: 0;
+    overflow-x: clip;
     color: var(--color-ink);
     font-family: var(--font-body);
     font-size: 16.5px;

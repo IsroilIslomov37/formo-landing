@@ -170,9 +170,9 @@ export default function Kit() {
                 />
               )}
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center justify-center gap-3">
               <button type="button" className={arrowBtn} aria-label={K.prevAria} onClick={() => turn(-1)}>←</button>
-              <span className="min-w-[13em] text-center text-[13px] font-semibold text-muted">{K.rotate} · {frame * 45}°</span>
+              <span className="min-w-[min(13em,100%)] text-center text-[13px] font-semibold text-muted">{K.rotate} · {frame * 45}°</span>
               <button type="button" className={arrowBtn} aria-label={K.nextAria} onClick={() => turn(1)}>→</button>
             </div>
           </div>

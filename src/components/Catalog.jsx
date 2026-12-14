@@ -55,7 +55,7 @@ function Viewer({ entry, onClose }) {
       ref={dialog} aria-label={name} onClose={onClose}
       onClick={(e) => { if (e.target === dialog.current) onClose(); }}
       onKeyDown={(e) => { if (e.key === "ArrowLeft") turn(-1); if (e.key === "ArrowRight") turn(1); }}
-      className="m-auto w-[min(960px,calc(100vw-32px))] max-h-[calc(100dvh-32px)] p-0 rounded-[28px] border border-line bg-bg text-ink overflow-y-auto backdrop:bg-black/75 backdrop:backdrop-blur-sm open:animate-[fadeUp_.3s_ease]"
+      className="m-auto w-[min(960px,calc(100dvw-32px))] max-w-full max-h-[calc(100dvh-32px)] p-0 rounded-[28px] border border-line bg-bg text-ink overflow-y-auto backdrop:bg-black/75 backdrop:backdrop-blur-sm open:animate-[fadeUp_.3s_ease]"
     >
       <div className="grid grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] max-[760px]:grid-cols-1">
         <div className="relative flex flex-col items-center gap-3 p-6 bg-bg2 bg-[radial-gradient(360px_320px_at_50%_50%,#16225F_0%,transparent_70%)]">
@@ -72,9 +72,9 @@ function Viewer({ entry, onClose }) {
             <KitCanvas team={entry.team} variant={kit.variant} frame={frame} fit label={`${name} — ${K.variants[kit.variant]}`}
               className="drop-shadow-[0_30px_30px_rgb(0_0_0/.5)]" />
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-3">
             <button type="button" className={arrowBtn} aria-label={K.prevAria} onClick={() => turn(-1)}>←</button>
-            <span className="min-w-[11em] text-center text-[13px] font-semibold text-muted">{K.rotate} · {frame * 45}°</span>
+            <span className="min-w-[min(11em,100%)] text-center text-[13px] font-semibold text-muted">{K.rotate} · {frame * 45}°</span>
             <button type="button" className={arrowBtn} aria-label={K.nextAria} onClick={() => turn(1)}>→</button>
           </div>
         </div>

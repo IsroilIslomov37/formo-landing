@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { INSTAGRAM_URL, PHONE, SITE_URL, TELEGRAM_URL } from "../site.config.js";
+import { INSTAGRAM_URL, LEGAL_NAME, PHONE, SITE_URL, TELEGRAM_URL } from "../site.config.js";
 
 // Formo API katalogi (scripts/fetch-catalog.mjs)
 const catalog = JSON.parse(fs.readFileSync(path.resolve("src/catalog.json"), "utf8"));
@@ -79,16 +79,21 @@ function jsonLd(lang) {
   const t = DICT[lang].meta;
   const allOffers = offers(lang);
   const org = {
-    "@type": "Organization", "@id": `${SITE_URL}/#org`, name: "Formo", url: SITE_URL + "/",
+    "@type": "Organization", "@id": `${SITE_URL}/#org`, name: "Formo",
+    legalName: LEGAL_NAME, alternateName: ["Formo Uzbekistan", "Formo sport formasi", "Formo futbolka"],
+    url: SITE_URL + "/", slogan: t.title,
     logo: { "@type": "ImageObject", url: `${SITE_URL}/icon-512.png`, width: 512, height: 512 },
     image: OG_IMAGE, sameAs: [TELEGRAM_URL, INSTAGRAM_URL],
+    knowsAbout: ["Custom sportswear", "Football kits", "Dry-Fit jerseys", "Name and number printing"],
     contactPoint: { "@type": "ContactPoint", contactType: "customer support", telephone: PHONE, url: TELEGRAM_URL, availableLanguage: LANGS },
   };
   return {
     "@context": "https://schema.org",
     "@graph": [
       org,
-      { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL + "/", name: "Formo", inLanguage: LANGS, publisher: { "@id": org["@id"] } },
+      { "@type": "Brand", "@id": `${SITE_URL}/#brand`, name: "Formo", url: SITE_URL + "/", logo: org.logo, owner: { "@id": org["@id"] } },
+      { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL + "/", name: "Formo", alternateName: ["Formo Uzbekistan", "Formo sport formasi"], inLanguage: LANGS, publisher: { "@id": org["@id"] } },
+      { "@type": "WebApplication", "@id": `${SITE_URL}/#app`, name: "Formo", applicationCategory: "ShoppingApplication", operatingSystem: "Web browser", url: SITE_URL + "/#konstruktor", description: t.description, publisher: { "@id": org["@id"] }, image: OG_IMAGE },
       {
         "@type": "WebPage", "@id": `${url(lang)}#page`, url: url(lang), name: t.title, description: t.description,
         inLanguage: lang, isPartOf: { "@id": `${SITE_URL}/#website` }, about: { "@id": `${url(lang)}#service` }, dateModified: new Date().toISOString().slice(0, 10), primaryImageOfPage: { "@type": "ImageObject", url: OG_IMAGE, width: 1200, height: 630 },
@@ -119,6 +124,8 @@ function seoBlock(lang, page) {
     `<title>${esc(t.title)}</title>`,
     meta("name", "description", t.description),
     meta("name", "keywords", t.keywords),
+    meta("name", "application-name", "Formo"),
+    meta("name", "apple-mobile-web-app-title", "Formo"),
     meta("http-equiv", "content-language", lang),
     `<link rel="canonical" href="${url(lang, page)}">`,
     ...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${url(l, page)}">`),
