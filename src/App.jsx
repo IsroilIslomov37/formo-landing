@@ -5,15 +5,15 @@ import Hero from "./components/Hero.jsx";
 import Marquee from "./components/Marquee.jsx";
 import Story from "./components/Story.jsx";
 import Kit from "./components/Kit.jsx";
-import Privacy from "./components/Privacy.jsx";
+import Catalog from "./components/Catalog.jsx";
+import InfoPage from "./components/InfoPage.jsx";
 import DeleteAccount from "./components/DeleteAccount.jsx";
 import { Features, Steps, Cta, Footer } from "./components/Sections.jsx";
 import { useLang } from "./i18n.jsx";
+import { KitProvider } from "./kitState.jsx";
 
-// serverda useLayoutEffect ogohlantirish beradi, shuning uchun
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-// Alohida sahifalar (/privacy/, /delete-account/): intro va landing bo'limlarisiz
 function Page({ page }) {
   const { t } = useLang();
   return (
@@ -26,7 +26,7 @@ function Page({ page }) {
       </a>
       <Header minimal />
       <main id="top" tabIndex={-1} className="outline-none">
-        {page === "privacy" ? <Privacy /> : <DeleteAccount />}
+        {page === "delete-account" ? <DeleteAccount /> : <InfoPage page={page} />}
       </main>
       <Footer />
     </>
@@ -35,13 +35,15 @@ function Page({ page }) {
 
 export default function App({ page = null }) {
   if (page) return <Page page={page} />;
-  return <Landing />;
+  return (
+    <KitProvider>
+      <Landing />
+    </KitProvider>
+  );
 }
 
 function Landing() {
   const { t } = useLang();
-  // Serverda va birinchi renderda hamma narsa ko'rinadi (qidiruv tizimi va JS'siz foydalanuvchi uchun).
-  // Intro kerak bo'lsa (index.html'dagi skript <html class="intro"> qo'yadi), sahifa yashirilib qayta boshlanadi.
   const [ready, setReady] = useState(true);
   const [intro, setIntro] = useState(false);
 
@@ -73,6 +75,7 @@ function Landing() {
         <Story />
         <Features />
         <Steps />
+        <Catalog />
         <Kit />
         <Cta />
       </main>

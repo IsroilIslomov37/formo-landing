@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLang } from "../i18n.jsx";
 
-const LOAD_MS = 2000;
+const LOAD_MS = 850;
 
 // Sayt ochilganda: belgi chiziladi, harflar chiqadi, keyin parda tepaga ko'tariladi.
 export default function Intro({ onDone }) {

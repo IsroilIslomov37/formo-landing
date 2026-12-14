@@ -151,7 +151,8 @@ export default function useStoryTimeline(rootRef, { markerRef, onChapter, likesS
       renderCut();
       tl.to("#stamp", { opacity: 0, scale: 0.85, duration: 0.4 }, 10);
       tl.to("#tagKnit", { opacity: 0, y: -30, duration: 0.4 }, 10);
-      tl.set(shirt, { opacity: 1 }, 10.3);
+      // haqiqiy forma qaychi kesib bo'lgach, mato tushib ketayotganda ochiladi
+      tl.set(shirt, { opacity: 1 }, 17.8);
       tl.set("#guide", { opacity: 1 }, 10.3);
       tl.to(maskPath, { strokeDashoffset: 0, duration: 1.4, ease: "none" }, 10.4);
       tl.to(scissors, { opacity: 1, duration: 0.4 }, 11.7);
@@ -172,15 +173,15 @@ export default function useStoryTimeline(rootRef, { markerRef, onChapter, likesS
       gsap.set(hand, { x: 880, y: -160 });
       gsap.set("#logoShirt", { transformOrigin: "50% 50%", scale: 0 });
       tl.set(hand, { opacity: 1 }, 20.9);
-      tl.to(hand, { x: 314, y: 290, duration: 1 }, 21);
+      tl.to(hand, { x: 324, y: 232, duration: 1 }, 21);
       tl.to("#revChemp", { attr: { width: 184 }, duration: 3, ease: "none" }, 22);
-      tl.to(hand, { x: 488, duration: 3, ease: "none" }, 22);
+      tl.to(hand, { x: 478, duration: 3, ease: "none" }, 22);
       tl.to("#handBob", { y: -14, duration: 0.25, repeat: 11, yoyo: true, ease: "sine.inOut" }, 22);
-      tl.to(hand, { x: 344, y: 400, duration: 0.8 }, 25.1);
+      tl.to(hand, { x: 344, y: 322, duration: 0.8 }, 25.1);
       tl.to("#rev17", { attr: { width: 144 }, duration: 2.2, ease: "none" }, 26);
       tl.to(hand, { x: 458, duration: 2.2, ease: "none" }, 26);
       tl.to("#handBob", { y: -14, duration: 0.22, repeat: 9, yoyo: true, ease: "sine.inOut" }, 26);
-      tl.to(hand, { x: 460, y: 226, duration: 0.8 }, 28.3);
+      tl.to(hand, { x: 410, y: 164, duration: 0.8 }, 28.3);
       tl.to("#logoShirt", { scale: 1, duration: 0.8, ease: "back.out(2.5)" }, 29.1);
       tl.to("#handBob", { y: -12, duration: 0.2, repeat: 3, yoyo: true }, 29.1);
       tl.to(hand, { x: 900, y: -180, duration: 1 }, 30.1);

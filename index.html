@@ -11,31 +11,30 @@
   try {
     var bot = /bot|crawl|spider|slurp|lighthouse|headless|prerender|pagespeed|gtmetrix/i.test(navigator.userAgent) || navigator.webdriver;
     var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // /privacy/, /delete-account/ kabi alohida sahifalarda intro yo'q
-    var page = /\/(privacy|delete-account)\/?$/.test(location.pathname);
+    var page = !/^\/((ru|en)\/?)?$/.test(location.pathname);
     if (!bot && !reduce && !page) document.documentElement.classList.add("intro");
   } catch (e) {}
 })();
 </script>
 <!--seo:start-->
-<title>Formo — oʻz sport formangni yarat | Futbolka va shortik</title>
-<meta name="description" content="Formo — sport formasini oʻzingiz yarating: ism, raqam, rang va logo. Futbolka va shortik komplekti 1–2 kunda tayyor boʻladi, eshigingizgacha yetkazamiz.">
+<title>Formo — o'z sport formangni yarat | Futbolka va shortik buyurtma</title>
+<meta name="description" content="Formo — ism, raqam, rang, shrift va logo bilan o'z futbol formangni yarat. Futbolka va shortik komplekti 1–2 kunda tayyor bo'ladi, O'zbekiston bo'ylab eshikingizgacha yetkazamiz.">
 <link rel="canonical" href="https://formo-v4.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Formo">
 <meta property="og:locale" content="uz_UZ">
 <meta property="og:url" content="https://formo-v4.vercel.app/">
-<meta property="og:title" content="Formo — oʻz sport formangni yarat | Futbolka va shortik">
-<meta property="og:description" content="Formo — sport formasini oʻzingiz yarating: ism, raqam, rang va logo. Futbolka va shortik komplekti 1–2 kunda tayyor boʻladi, eshigingizgacha yetkazamiz.">
+<meta property="og:title" content="Formo — o'z sport formangni yarat | Futbolka va shortik buyurtma">
+<meta property="og:description" content="Formo — ism, raqam, rang, shrift va logo bilan o'z futbol formangni yarat. Futbolka va shortik komplekti 1–2 kunda tayyor bo'ladi, O'zbekiston bo'ylab eshikingizgacha yetkazamiz.">
 <meta property="og:image" content="https://formo-v4.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Formo: CHEMPION 17 yozuvli futbolka va shortik, «Oʻz formangni yarat»">
+<meta property="og:image:alt" content="Formo: BEK 10 yozuvli futbolka va shortik, «Matodan maydongacha o'z formangni yarat»">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Formo — oʻz sport formangni yarat | Futbolka va shortik">
-<meta name="twitter:description" content="Formo — sport formasini oʻzingiz yarating: ism, raqam, rang va logo. Futbolka va shortik komplekti 1–2 kunda tayyor boʻladi, eshigingizgacha yetkazamiz.">
+<meta name="twitter:title" content="Formo — o'z sport formangni yarat | Futbolka va shortik buyurtma">
+<meta name="twitter:description" content="Formo — ism, raqam, rang, shrift va logo bilan o'z futbol formangni yarat. Futbolka va shortik komplekti 1–2 kunda tayyor bo'ladi, O'zbekiston bo'ylab eshikingizgacha yetkazamiz.">
 <meta name="twitter:image" content="https://formo-v4.vercel.app/og.png">
-<meta name="twitter:image:alt" content="Formo: CHEMPION 17 yozuvli futbolka va shortik, «Oʻz formangni yarat»">
+<meta name="twitter:image:alt" content="Formo: BEK 10 yozuvli futbolka va shortik, «Matodan maydongacha o'z formangni yarat»">
 <!--seo:end-->
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta name="theme-color" content="#070B1E">
@@ -57,7 +56,6 @@
 <div id="root"></div>
 <noscript>
 <style>
-/* JS yo'q bo'lsa ham kontent ko'rinsin */
 [class*="opacity-0"] { opacity: 1 !important; }
 [class*="translate-y-"]:not(a) { translate: none !important; }
 [class*="invisible"] { visibility: visible !important; opacity: 1 !important; }

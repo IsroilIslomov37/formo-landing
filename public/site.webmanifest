@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Formo — oʻz sport formangni yarat",
+  "name": "Formo — o'z sport formangni yarat",
   "short_name": "Formo",
-  "description": "Sport formasini oʻzingiz yarating: ism, raqam, rang va logo. Futbolka va shortik komplekti.",
+  "description": "Sport formasini o'zingiz yarating: ism, raqam, rang, shrift va logo. Futbolka va shortik komplekti 1–2 kunda tayyor.",
   "lang": "uz",
   "dir": "ltr",
   "start_url": "/",
