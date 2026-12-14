@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Tilt from "./Tilt.jsx";
-import KitCanvas, { kitSrc, preloadTeam } from "./KitCanvas.jsx";
+import KitCanvas, { kitSrc, preloadTeam, warmKit } from "./KitCanvas.jsx";
 import Reveal from "./Reveal.jsx";
 import { useLang } from "../i18n.jsx";
 import { CATALOG } from "../catalog.js";
@@ -8,6 +8,8 @@ import { HERO_DOTS } from "../data.js";
 import { FONTS, N } from "../kit360/render.js";
 import { useKit } from "../kitState.jsx";
 import { wrap, kicker, btnAccent, glassCard } from "../ui.jsx";
+
+const AUTOPLAY_MS = 1000;
 
 const cleanName = (v) => v
   .replace(/[`'‘’ʻʼ´]/g, "'")
@@ -35,11 +37,14 @@ export default function Hero({ ready }) {
   const [fontOpen, setFontOpen] = useState(false);
   const [spinMode, setSpinMode] = useState(false);
   const [frame, setFrame] = useState(0);
-  const [slideKey, setSlideKey] = useState(0);
+  const [hiddenPause, setHiddenPause] = useState(false);
+  const [inView, setInView] = useState(false);
   const drag = useRef(null);
   const fileRef = useRef(null);
   const fontMenuRef = useRef(null);
   const thumbSliderRef = useRef(null);
+  const sliderRef = useRef(null);
+  const stageRef = useRef(null);
 
   const entry = CATALOG.find((c) => c.team.id === teamId) ?? CATALOG[0];
   const kit = entry.kits.find((k) => k.variant === variant) ?? entry.kits[0];
@@ -66,7 +71,6 @@ export default function Hero({ ready }) {
 
   function handleSlide(nextId) {
     selectTeam(nextId);
-    setSlideKey((k) => k + 1);
     const btn = thumbSliderRef.current?.querySelector(`[data-team="${nextId}"]`);
     btn?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
   }
@@ -78,11 +82,46 @@ export default function Hero({ ready }) {
     handleSlide(next);
   }
 
+  useEffect(() => {
+    const el = sliderRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.2 });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const onVis = () => setHiddenPause(document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    onVis();
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
+  useEffect(() => {
+    if (!inView || hiddenPause || spinMode || fontOpen) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const ids = CATALOG.map((c) => c.team.id);
+    const idx = ids.indexOf(team.id);
+    const next = CATALOG[(idx + 1 + ids.length) % ids.length];
+    if (next) warmKit(next.team, variant);
+    const stage = stageRef.current;
+    if (stage?.animate) {
+      stage.animate(
+        [{ opacity: 0.65, transform: "translateX(10px) scale(.99)" }, { opacity: 1, transform: "none" }],
+        { duration: 180, easing: "cubic-bezier(.2,.8,.2,1)" },
+      );
+    }
+    const timer = window.setInterval(() => stepSlider(1), AUTOPLAY_MS);
+    return () => window.clearInterval(timer);
+  }, [inView, hiddenPause, spinMode, fontOpen, team.id, variant]);
+
   function pickEdition(ed) {
     setEdition(ed);
     if (ed === "away" && hasLong) setVariant("l");
     else setVariant("f");
-    setSlideKey((k) => k + 1);
   }
 
   function onUploadLogo(e) {
@@ -289,7 +328,7 @@ export default function Hero({ ready }) {
           </div>
 
           {/* O'NG USTUN: Interaktiv FORMA SLAYDER SAHNASI (old+orqa, o'qlar, thumbnail slayder va 360°) */}
-          <div className="relative min-w-0">
+          <div ref={sliderRef} className="relative min-w-0">
             <Tilt max={8} className={`relative w-full max-w-[650px] mx-auto ${ready ? "hero-on" : ""}`}>
               <div
                 aria-hidden="true"
@@ -312,7 +351,7 @@ export default function Hero({ ready }) {
 
               {/* Forma sahnasi */}
               <div
-                key={slideKey}
+                ref={stageRef}
                 onPointerDown={onDown}
                 onPointerMove={onMove}
                 onPointerUp={onUp}

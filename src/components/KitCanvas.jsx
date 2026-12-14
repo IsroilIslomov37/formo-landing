@@ -9,9 +9,38 @@ import { CROP } from "../kit360/measure.js";
 // (foni olingan, 3× kattalashtirilgan).
 export const kitSrc = (id, i, v = "f") => `/kits/${id}/${v}${i}.${v === "h" || v === "m" ? "webp" : "jpg"}`;
 const HI = { f: "h", l: "m" };
-// o'tkirlashtirish kuchi (render.js sharpen): asosiy va eng ko'p
+const RENDER_CACHE_LIMIT = 12;
+const rendered = new Map();
 const SHARP_BASE = 0.7;
 const SHARP_MAX = 1.1;
+
+const idle = (fn) => (typeof window !== "undefined" && window.requestIdleCallback
+  ? window.requestIdleCallback(fn, { timeout: 1000 })
+  : setTimeout(fn, 0));
+
+const renderKey = ({ team, variant, frame, name, number, shortsNumber, font, w, fit }) => [
+  team.id, team.ink, team.shortsInk || "", team.outline || "",
+  variant, frame, name, number, shortsNumber ? "1" : "0", font.id, w, fit ? "f" : "p",
+].join("|");
+
+function cachedRender(key, canvas) {
+  const snap = rendered.get(key);
+  if (!snap || snap.width !== canvas.width || snap.height !== canvas.height) return false;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(snap, 0, 0);
+  return true;
+}
+
+function rememberRender(key, canvas) {
+  if (rendered.has(key)) return;
+  if (rendered.size >= RENDER_CACHE_LIMIT) rendered.delete(rendered.keys().next().value);
+  const snap = document.createElement("canvas");
+  snap.width = canvas.width;
+  snap.height = canvas.height;
+  snap.getContext("2d").drawImage(canvas, 0, 0);
+  rendered.set(key, snap);
+}
 
 const images = new Map();
 function image(id, i, v, onLoad) {
@@ -51,6 +80,7 @@ function useFonts(font, text) {
       document.head.appendChild(fontsLink);
       document.fonts?.addEventListener("loadingdone", () => {
         layerCache.clear();
+        rendered.clear();
         fontListeners.forEach((f) => f());
       });
     }
@@ -87,6 +117,8 @@ export default function KitCanvas({ team, variant = "f", frame = 0, name = "", n
     const img = image(team.id, frame, variant, repaint);
     const back = image(team.id, 4, variant, repaint);
     const hi = hiImage(team.id, frame, variant, repaint);
+    const key = renderKey({ team, variant, frame, name, number, shortsNumber, font, w, fit });
+    if (cachedRender(key, canvas)) return;
     if (!ready(img)) return;
     // yuqori sifatli kadr bo'lsa, o'tkirlashtirish shu kadrga nisbatan hisoblanadi
     const hiK = hi && ready(hi) ? hi.naturalWidth / img.naturalWidth : 1;
@@ -101,6 +133,7 @@ export default function KitCanvas({ team, variant = "f", frame = 0, name = "", n
       paint(canvas, img, frame, look, ready(back) ? back : null, hi);
       sharpen(canvas, sharpness(w / CROP.w));
       cutout(canvas, img, hi);
+      if (ready(img) && (!hi || ready(hi) || hi.complete)) rememberRender(key, canvas);
       return;
     }
 
@@ -122,6 +155,7 @@ export default function KitCanvas({ team, variant = "f", frame = 0, name = "", n
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(off, sx, sy, bw * k, bh * k,
       (canvas.width - bw * k) / 2, (canvas.height - bh * k) / 2, bw * k, bh * k);
+    if (ready(img) && (!hi || ready(hi) || hi.complete)) rememberRender(key, canvas);
   }, [team, variant, frame, name, number, shortsNumber, font, scale, fit, tick, cssW]);
 
   return (
@@ -130,6 +164,33 @@ export default function KitCanvas({ team, variant = "f", frame = 0, name = "", n
       className={`block w-full h-auto aspect-[3/4] ${className}`}
     />
   );
+}
+
+function waitReady(im) {
+  if (ready(im)) return Promise.resolve();
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(finish, 3000);
+    im.addEventListener("load", finish, { once: true });
+    im.addEventListener("error", finish, { once: true });
+  });
+}
+
+export function warmKit(team, v = "f") {
+  const front = image(team.id, 0, v);
+  const back = image(team.id, 4, v);
+  hiImage(team.id, 0, v);
+  hiImage(team.id, 4, v);
+  Promise.all([waitReady(front), waitReady(back)]).then(() => idle(() => {
+    if (ready(front)) prepare(0, front, ready(back) ? back : null);
+    if (ready(back)) prepare(4, back, back);
+  }));
 }
 
 // Jamoaning barcha burchaklari oldindan yuklanadi va yozuv joyi bo'sh vaqtda o'lchanadi — aylantirganda qotmaydi
