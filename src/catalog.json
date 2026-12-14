@@ -1,0 +1,1438 @@
+{
+  "updatedAt": "2026-12-14",
+  "clubs": [
+    {
+      "id": 36,
+      "kit360Id": "en",
+      "name": "Angliya",
+      "type": "NATIONAL",
+      "league": "Yevropa terma jamoalari",
+      "kits": [
+        {
+          "id": 253,
+          "label": "Qishki forma",
+          "sleeve": "LONG",
+          "bottom": "PANTS",
+          "includes": "Uzun yengli futbolka + shalvar",
+          "price": 188999,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 158999,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 158999,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 158999,
+              "available": false
+            },
+            {
+              "size": "XL",
+              "price": 158999,
+              "available": false
+            },
+            {
+              "size": "XXL",
+              "price": 158000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 158999,
+              "available": false
+            }
+          ]
+        },
+        {
+          "id": 105,
+          "label": "Yozgi forma",
+          "sleeve": "SHORT",
+          "bottom": "SHORTS",
+          "includes": "Futbolka + shortik",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "kit360Id": "ar",
+      "name": "Argentina",
+      "type": "NATIONAL",
+      "league": "Amerika terma jamoalari",
+      "kits": [
+        {
+          "id": 251,
+          "label": "Qishki forma",
+          "sleeve": "LONG",
+          "bottom": "PANTS",
+          "includes": "Uzun yengli futbolka + shalvar",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        },
+        {
+          "id": 126,
+          "label": "Yozgi forma",
+          "sleeve": "SHORT",
+          "bottom": "SHORTS",
+          "includes": "Futbolka + shortik",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "kit360Id": "ars",
+      "name": "Arsenal",
+      "type": "CLUB",
+      "league": "Premier League",
+      "kits": [
+        {
+          "id": 17,
+          "label": "Qishki forma",
+          "sleeve": "SHORT",
+          "bottom": "SHORTS",
+          "includes": "Futbolka + shortik",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "label": "Yozgi forma",
+          "sleeve": "SHORT",
+          "bottom": "SHORTS",
+          "includes": "Futbolka + shortik",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 87,
+      "kit360Id": "atm",
+      "name": "Atletiko Madrid",
+      "type": "CLUB",
+      "league": "LALIGA",
+      "kits": [
+        {
+          "id": 249,
+          "label": "Qishki forma",
+          "sleeve": "SHORT",
+          "bottom": "SHORTS",
+          "includes": "Futbolka + shortik",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 84,
+      "kit360Id": "che",
+      "name": "Chelsi",
+      "type": "CLUB",
+      "league": "Premier League",
+      "kits": [
+        {
+          "id": 246,
+          "label": "Qishki forma",
+          "sleeve": "SHORT",
+          "bottom": "SHORTS",
+          "includes": "Futbolka + shortik",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "kit360Id": "fcb",
+      "name": "FC Barcelona",
+      "type": "CLUB",
+      "league": "LALIGA",
+      "kits": [
+        {
+          "id": 6,
+          "label": "Yozgi forma",
+          "sleeve": "SHORT",
+          "bottom": "SHORTS",
+          "includes": "Futbolka + shortik",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 100000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        },
+        {
+          "id": 258,
+          "label": "Qishki forma",
+          "sleeve": "LONG",
+          "bottom": "PANTS",
+          "includes": "Uzun yengli futbolka + shalvar",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "kit360Id": "fr",
+      "name": "Fransiya",
+      "type": "NATIONAL",
+      "league": "Yevropa terma jamoalari",
+      "kits": [
+        {
+          "id": 93,
+          "label": "Yozgi forma",
+          "sleeve": "SHORT",
+          "bottom": "SHORTS",
+          "includes": "Futbolka + shortik",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        },
+        {
+          "id": 252,
+          "label": "Qishki forma",
+          "sleeve": "LONG",
+          "bottom": "PANTS",
+          "includes": "Uzun yengli futbolka + shalvar",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "kit360Id": "de",
+      "name": "Germaniya",
+      "type": "NATIONAL",
+      "league": "Yevropa terma jamoalari",
+      "kits": [
+        {
+          "id": 102,
+          "label": "Yozgi forma",
+          "sleeve": "SHORT",
+          "bottom": "SHORTS",
+          "includes": "Futbolka + shortik",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        },
+        {
+          "id": 256,
+          "label": "Qishki forma",
+          "sleeve": "LONG",
+          "bottom": "PANTS",
+          "includes": "Uzun yengli futbolka + shalvar",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "kit360Id": "es",
+      "name": "Ispaniya",
+      "type": "NATIONAL",
+      "league": "Yevropa terma jamoalari",
+      "kits": [
+        {
+          "id": 99,
+          "label": "Yozgi forma",
+          "sleeve": "SHORT",
+          "bottom": "SHORTS",
+          "includes": "Futbolka + shortik",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        },
+        {
+          "id": 250,
+          "label": "Qishki forma",
+          "sleeve": "LONG",
+          "bottom": "PANTS",
+          "includes": "Uzun yengli futbolka + shalvar",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "kit360Id": "lfc",
+      "name": "Liverpool",
+      "type": "CLUB",
+      "league": "Premier League",
+      "kits": [
+        {
+          "id": 14,
+          "label": "Qishki forma",
+          "sleeve": "SHORT",
+          "bottom": "SHORTS",
+          "includes": "Futbolka + shortik",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "label": "Yozgi forma",
+          "sleeve": "SHORT",
+          "bottom": "SHORTS",
+          "includes": "Futbolka + shortik",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "kit360Id": "mci",
+      "name": "Manchester City",
+      "type": "CLUB",
+      "league": "Premier League",
+      "kits": [
+        {
+          "id": 9,
+          "label": "Yozgi forma",
+          "sleeve": "SHORT",
+          "bottom": "SHORTS",
+          "includes": "Futbolka + shortik",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        },
+        {
+          "id": 261,
+          "label": "Qishki forma",
+          "sleeve": "LONG",
+          "bottom": "PANTS",
+          "includes": "Uzun yengli futbolka + shalvar",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "kit360Id": "mu",
+      "name": "Manchester United",
+      "type": "CLUB",
+      "league": "Premier League",
+      "kits": [
+        {
+          "id": 12,
+          "label": "Yozgi forma",
+          "sleeve": "SHORT",
+          "bottom": "SHORTS",
+          "includes": "Futbolka + shortik",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        },
+        {
+          "id": 259,
+          "label": "Qishki forma",
+          "sleeve": "LONG",
+          "bottom": "PANTS",
+          "includes": "Uzun yengli futbolka + shalvar",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "kit360Id": "uz",
+      "name": "O'zbekiston",
+      "type": "NATIONAL",
+      "league": "Osiyo terma jamoalari",
+      "kits": [
+        {
+          "id": 96,
+          "label": "Yozgi forma",
+          "sleeve": "SHORT",
+          "bottom": "SHORTS",
+          "includes": "Futbolka + shortik",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        },
+        {
+          "id": 255,
+          "label": "Qishki forma",
+          "sleeve": "LONG",
+          "bottom": "PANTS",
+          "includes": "Uzun yengli futbolka + shalvar",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "kit360Id": "pt",
+      "name": "Portugaliya",
+      "type": "NATIONAL",
+      "league": "Yevropa terma jamoalari",
+      "kits": [
+        {
+          "id": 87,
+          "label": "Yozgi forma",
+          "sleeve": "SHORT",
+          "bottom": "SHORTS",
+          "includes": "Futbolka + shortik",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        },
+        {
+          "id": 254,
+          "label": "Qishki forma",
+          "sleeve": "LONG",
+          "bottom": "PANTS",
+          "includes": "Uzun yengli futbolka + shalvar",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 83,
+      "kit360Id": "psg",
+      "name": "PSJ",
+      "type": "CLUB",
+      "league": "Ligue 1",
+      "kits": [
+        {
+          "id": 245,
+          "label": "Qishki forma",
+          "sleeve": "SHORT",
+          "bottom": "SHORTS",
+          "includes": "Futbolka + shortik",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "kit360Id": "rm",
+      "name": "Real Madrid",
+      "type": "CLUB",
+      "league": "LALIGA",
+      "kits": [
+        {
+          "id": 3,
+          "label": "Yozgi forma",
+          "sleeve": "SHORT",
+          "bottom": "SHORTS",
+          "includes": "Futbolka + shortik",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        },
+        {
+          "id": 257,
+          "label": "Qishki forma",
+          "sleeve": "LONG",
+          "bottom": "PANTS",
+          "includes": "Uzun yengli futbolka + shalvar",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 86,
+      "kit360Id": "rom",
+      "name": "Roma",
+      "type": "CLUB",
+      "league": "Serie A",
+      "kits": [
+        {
+          "id": 248,
+          "label": "Qishki forma",
+          "sleeve": "SHORT",
+          "bottom": "SHORTS",
+          "includes": "Futbolka + shortik",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 85,
+      "kit360Id": "juv",
+      "name": "Yuventus",
+      "type": "CLUB",
+      "league": "Serie A",
+      "kits": [
+        {
+          "id": 247,
+          "label": "Qishki forma",
+          "sleeve": "SHORT",
+          "bottom": "SHORTS",
+          "includes": "Futbolka + shortik",
+          "price": 189000,
+          "print": 30000,
+          "sizes": [
+            {
+              "size": "S",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "M",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "L",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "XXL",
+              "price": 159000,
+              "available": true
+            },
+            {
+              "size": "3XL",
+              "price": 159000,
+              "available": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -2,14 +2,19 @@ import { useLang } from "../i18n.jsx";
 
 function Row({ hidden, words }) {
   return (
-    <ul className="flex flex-none items-center gap-10 pr-10 m-0 p-0 list-none" aria-hidden={hidden || undefined}>
+    <ul className="flex flex-none items-center gap-6 pr-6 m-0 p-0 list-none" aria-hidden={hidden || undefined}>
       {words.map((w, i) => (
-        <li key={w} className="flex items-center gap-10">
-          <span className={`font-kit font-bold uppercase text-[clamp(36px,6vw,72px)] leading-none tracking-[.02em] whitespace-nowrap
-            ${i % 2 ? "text-accent" : "text-transparent [-webkit-text-stroke:1.5px_var(--color-ink)]"}`}>{w}</span>
-          <svg className="size-5 flex-none text-accent" viewBox="-11 -11 22 22" aria-hidden="true">
-            <path d="M0,-10 L2.5,-2.5 L10,0 L2.5,2.5 L0,10 L-2.5,2.5 L-10,0 L-2.5,-2.5 Z" fill="currentColor" />
-          </svg>
+        <li key={w} className="flex items-center gap-6">
+          <span
+            className={`px-4 py-2 rounded-full border text-[12px] font-display font-bold uppercase tracking-[.08em] whitespace-nowrap transition-colors ${
+              i % 2
+                ? "border-accent/40 bg-accent/10 text-accent"
+                : "border-line bg-[#0B1230]/80 text-ink/90"
+            }`}
+          >
+            {w}
+          </span>
+          <span aria-hidden="true" className="size-1.5 rotate-45 bg-accent/70 shrink-0"></span>
         </li>
       ))}
     </ul>
@@ -19,7 +24,7 @@ function Row({ hidden, words }) {
 export default function Marquee() {
   const words = useLang().t.marquee;
   return (
-    <div className="group overflow-hidden border-y border-line py-6 my-6 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
+    <div className="group overflow-hidden border-y border-line bg-[#090F29]/75 backdrop-blur-sm py-4 my-2 [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]">
       <div className="flex w-max will-change-transform animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none">
         <Row words={words} />
         <Row hidden words={words} />

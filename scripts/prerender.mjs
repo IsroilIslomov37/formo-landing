@@ -3,7 +3,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { SITE_URL, TELEGRAM_URL } from "../site.config.js";
+import { INSTAGRAM_URL, PHONE, SITE_URL, TELEGRAM_URL } from "../site.config.js";
+
+// Formo API katalogi (scripts/fetch-catalog.mjs)
+const catalog = JSON.parse(fs.readFileSync(path.resolve("src/catalog.json"), "utf8"));
 
 const dist = path.resolve("dist");
 const { render, DICT, PATHS, PAGES, pagePath, pageMeta } = await import(pathToFileURL(path.resolve("dist-ssr/entry-server.js")).href);
@@ -23,7 +26,8 @@ const meta = (attr, key, value) => `<meta ${attr}="${key}" content="${esc(value)
 const assets = fs.readdirSync(path.join(dist, "assets"));
 const font = (re) => assets.find((f) => re.test(f));
 function fontPreloads(lang) {
-  const subset = lang === "ru" ? ["latin", "cyrillic"] : ["latin"];
+  // yangi o'zbek imlosi (Ş, Ǵ) latin-ext to'plamida
+  const subset = lang === "ru" ? ["latin", "cyrillic"] : lang === "uz" ? ["latin", "latin-ext"] : ["latin"];
   const files = [];
   for (const family of ["unbounded", "manrope"]) {
     for (const s of subset) {
@@ -34,13 +38,51 @@ function fontPreloads(lang) {
   return files.map((f) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${f}">`).join("\n");
 }
 
+// Katalogdagi har bir forma — narxlar Formo ilovasida
+function offers(lang) {
+  const k = DICT[lang].kit;
+  return catalog.clubs.flatMap((club) => club.kits.map((kit) => {
+    const v = kit.sleeve === "LONG" && kit.bottom === "PANTS" ? "l" : "f";
+    return {
+      "@type": "Offer", availability: "https://schema.org/InStock", url: url(lang) + "#konstruktor",
+      itemOffered: {
+        "@type": "Product", name: `${k.teams[club.kit360Id] ?? club.name} — ${k.variants[v]}`,
+        image: `${SITE_URL}/kits/${club.kit360Id}/${v}0.jpg`, brand: { "@type": "Brand", name: "Formo" },
+      },
+    };
+  }));
+}
+
+// Alohida sahifa: WebPage va "Formo → sahifa" yo'li (qidiruv natijasida breadcrumb)
+function pageLd(lang, page) {
+  const m = pageMeta(lang, page);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebPage", "@id": `${url(lang, page)}#page`, url: url(lang, page), name: m.title, description: m.description, inLanguage: lang, isPartOf: { "@id": `${SITE_URL}/#website` } },
+      {
+        "@type": "BreadcrumbList", itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Formo", item: url(lang) },
+          { "@type": "ListItem", position: 2, name: DICT[lang][PAGES[page]].title, item: url(lang, page) },
+        ],
+      },
+      // FAQ: savol-javoblar qidiruv natijasida ochiladigan ro'yxat bo'lib chiqishi mumkin
+      ...(page === "faq" ? [{
+        "@type": "FAQPage", "@id": `${url(lang, page)}#faq`, inLanguage: lang,
+        mainEntity: DICT[lang].faq.sections.map((s) => ({ "@type": "Question", name: s.title, acceptedAnswer: { "@type": "Answer", text: s.text.join(" ") } })),
+      }] : []),
+    ],
+  };
+}
+
 function jsonLd(lang) {
   const t = DICT[lang].meta;
+  const allOffers = offers(lang);
   const org = {
     "@type": "Organization", "@id": `${SITE_URL}/#org`, name: "Formo", url: SITE_URL + "/",
     logo: { "@type": "ImageObject", url: `${SITE_URL}/icon-512.png`, width: 512, height: 512 },
-    image: OG_IMAGE, sameAs: [TELEGRAM_URL],
-    contactPoint: { "@type": "ContactPoint", contactType: "customer support", url: TELEGRAM_URL, availableLanguage: LANGS },
+    image: OG_IMAGE, sameAs: [TELEGRAM_URL, INSTAGRAM_URL],
+    contactPoint: { "@type": "ContactPoint", contactType: "customer support", telephone: PHONE, url: TELEGRAM_URL, availableLanguage: LANGS },
   };
   return {
     "@context": "https://schema.org",
@@ -56,7 +98,15 @@ function jsonLd(lang) {
         provider: { "@id": org["@id"] }, areaServed: { "@type": "Country", name: "Uzbekistan" }, inLanguage: lang,
         availableChannel: { "@type": "ServiceChannel", serviceUrl: TELEGRAM_URL },
         image: OG_IMAGE, category: "Custom sportswear",
-        hasOfferCatalog: { "@type": "OfferCatalog", name: t.service, itemListElement: ["T-shirt", "Shorts"].map((n) => ({ "@type": "Offer", itemOffered: { "@type": "Product", name: n, brand: { "@type": "Brand", name: "Formo" } } })) },
+        hasOfferCatalog: { "@type": "OfferCatalog", name: t.service, itemListElement: allOffers },
+      },
+      {
+        "@type": "FAQPage", "@id": `${url(lang)}#faq`, inLanguage: lang,
+        mainEntity: DICT[lang].faq.sections.slice(0, 6).map((s) => ({
+          "@type": "Question",
+          name: s.title,
+          acceptedAnswer: { "@type": "Answer", text: s.text.join(" ") },
+        })),
       },
     ],
   };
@@ -91,7 +141,7 @@ function seoBlock(lang, page) {
     meta("name", "twitter:description", t.description),
     meta("name", "twitter:image", OG_IMAGE),
     meta("name", "twitter:image:alt", t.ogAlt),
-    !page && `<script type="application/ld+json">${JSON.stringify(jsonLd(lang)).replace(/</g, "\u003c")}</script>`,
+    `<script type="application/ld+json">${JSON.stringify(page ? pageLd(lang, page) : jsonLd(lang)).replace(/</g, "\\u003c")}</script>`,
     fontPreloads(lang),
   ].filter(Boolean).join("\n");
 }
@@ -112,13 +162,16 @@ for (const page of [null, ...Object.keys(PAGES)]) {
 }
 
 const today = new Date().toISOString().slice(0, 10);
+// Bosh sahifa rasmlari: OG va katalogdagi har bir formaning old tomoni
+const SITEMAP_IMAGES = [OG_IMAGE, ...catalog.clubs.map((c) => `${SITE_URL}/kits/${c.kit360Id}/f0.jpg`)]
+  .map((loc) => `    <image:image><image:loc>${loc}</image:loc></image:image>\n`).join("");
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-${[null, "privacy"].flatMap((page) => LANGS.map((l) => `  <url>
+${[null, ...Object.keys(PAGES)].flatMap((page) => LANGS.map((l) => `  <url>
     <loc>${url(l, page)}</loc>
     <lastmod>${today}</lastmod>
     <changefreq>${page ? "monthly" : "weekly"}</changefreq>
-${page ? "" : `    <image:image><image:loc>${OG_IMAGE}</image:loc></image:image>\n`}    <priority>${page ? "0.3" : l === "uz" ? "1.0" : "0.9"}</priority>
+${page ? "" : SITEMAP_IMAGES}    <priority>${page ? "0.3" : l === "uz" ? "1.0" : "0.9"}</priority>
 ${LANGS.map((o) => `    <xhtml:link rel="alternate" hreflang="${o}" href="${url(o, page)}"/>`).join("\n")}
     <xhtml:link rel="alternate" hreflang="x-default" href="${url("uz", page)}"/>
   </url>`)).join("\n")}

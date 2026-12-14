@@ -1,5 +1,23 @@
-// Bot / kanal manzili. Ishga tushirishdan oldin haqiqiysiga almashtiring.
-export const TELEGRAM = "https://t.me/formo_uz";
+import { INSTAGRAM_URL as INSTAGRAM, PHONE, TELEGRAM_URL as TELEGRAM } from "../site.config.js";
+
+export { INSTAGRAM, TELEGRAM };
+
+// Kompaniya ma'lumotlari: /contact/ va /terms/ sahifalarida ko'rinadi.
+// Bo'sh qator ("") bo'lsa ko'rsatilmaydi.
+export const COMPANY = {
+  legalName: "YaTT Akmaljon Mordayev",
+  inn: "",
+  address: "",
+  phone: PHONE,
+  email: "",
+};
+
+// Footer ustunlari: sarlavha (i18n `footer.cols`) va sahifalar (i18n PAGES kalitlari)
+export const FOOTER_COLS = [
+  ["company", ["about", "contact"]],
+  ["help", ["help", "faq", "support"]],
+  ["legal", ["privacy", "terms", "cookies", "delete-account"]],
+];
 
 // Formo backend (mobil ilova bilan bir xil). Boshqa server uchun: VITE_API_URL.
 // Backenddagi FRONTEND_URL (CORS) ro'yxatida shu sayt domeni bo'lishi kerak. Dev'da vite proxy (vite.config.js) ishlatiladi.
@@ -9,30 +27,34 @@ export const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "
 export const CHAPTERS = [0, 10, 20, 32, 44, 54, 66];
 export const TOTAL = 82;
 
-export const NAV_HREFS = ["#jarayon", "#afzalliklar", "#konstruktor", "#qanday"];
+export const NAV_HREFS = ["#jarayon", "#konstruktor", "#qanday", "#formalar"];
 
-// Konstruktor ranglari. Nomlari i18n'dagi `kit.colors` bilan indeks bo'yicha mos keladi.
-export const KIT_COLORS = [
-  { color: "#FFFFFF", ink: "#0E1A3F", trim: "#0E1A3F" },
-  { color: "#16245E", ink: "#F3F4F8", trim: "#F2A33A" },
-  { color: "#1FB5A0", ink: "#0E1A3F", trim: "#0E1A3F" },
-  { color: "#C9383F", ink: "#F6F7FB", trim: "#F6F7FB" },
-  { color: "#F2A33A", ink: "#0E1A3F", trim: "#0E1A3F" },
-  { color: "#12141F", ink: "#F3F4F8", trim: "#F2A33A" },
-  { color: "#2A45B8", ink: "#F6F7FB", trim: "#F2A33A" },
-  { color: "#6B3FA0", ink: "#F6F7FB", trim: "#F6F7FB" },
+// Hero slayderidagi asosiy formalar (rangli nuqtalar bilan almashadi)
+export const HERO_DOTS = [
+  { id: "fcb", color: "#2D4FA8" },
+  { id: "mu", color: "#C82333" },
+  { id: "rm", color: "#ECEEF5" },
+  { id: "uz", color: "#1FB5A0" },
+  { id: "ar", color: "#58A6E8" },
 ];
-
-// Qo'shimcha rang: yoqa, yenglar va naqsh shu rangda bo'ladi (`kit.trims` bilan indeks bo'yicha)
-export const TRIM_COLORS = ["#0E1A3F", "#F2A33A", "#F6F7FB", "#C9383F", "#1FB5A0"];
 
 export const SIZES = ["S", "M", "L", "XL", "XXL", "3XL"];
 
-// Tayyor namunalar: raqam va rang indeksi (nomlari `kit.presets` da)
+// O'lcham jadvali (bo'y va vazn bo'yicha maslahat)
+export const SIZE_GUIDE = [
+  { size: "S", height: "160–170", weight: "55–65" },
+  { size: "M", height: "170–176", weight: "65–74" },
+  { size: "L", height: "176–182", weight: "74–83" },
+  { size: "XL", height: "182–188", weight: "83–92" },
+  { size: "XXL", height: "188–194", weight: "92–102" },
+  { size: "3XL", height: "194+", weight: "102+" },
+];
+
+// Tayyor namunalar: raqam va forma (kit360/render.js TEAMS id; nomlari `kit.presets` da)
 export const PRESETS = [
-  { number: "17", color: 0 },
-  { number: "7", color: 2 },
-  { number: "1", color: 3 },
-  { number: "10", color: 1 },
-  { number: "99", color: 4 },
+  { number: "10", team: "fcb" },
+  { number: "17", team: "uz" },
+  { number: "7", team: "mu" },
+  { number: "9", team: "rm" },
+  { number: "99", team: "ar" },
 ];

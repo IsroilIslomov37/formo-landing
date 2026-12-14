@@ -1,127 +1,568 @@
+import { useEffect, useRef, useState } from "react";
 import Tilt from "./Tilt.jsx";
+import KitCanvas, { kitSrc, preloadTeam } from "./KitCanvas.jsx";
 import Reveal from "./Reveal.jsx";
 import { useLang } from "../i18n.jsx";
-import { wrap, kicker, btnAccent, btnQuiet } from "../ui.jsx";
+import { CATALOG } from "../catalog.js";
+import { HERO_DOTS } from "../data.js";
+import { FONTS, N } from "../kit360/render.js";
+import { useKit } from "../kitState.jsx";
+import { wrap, kicker, btnAccent, glassCard } from "../ui.jsx";
 
-const FONT = "'Oswald Variable', Impact, sans-serif";
-
-// uchta to'liq komplekt (futbolka + shortik): oyim = Manchester United, men = Barcelona, dadam = Real Madrid
-const KITS = [
-  { cls: "fan-l", place: "translate(92,222) rotate(-13) scale(.54)", shirt: "#D81920", ink: "#FFFFFF", trim: "#16110F", num: "7", numY: 78 },
-  { cls: "fan-r", place: "translate(388,222) rotate(13) scale(.54)", shirt: "#F7F7F9", ink: "#1B2A5E", trim: "#E7B73B", num: "9", numY: 78, outline: "#E7B73B" },
-  { cls: "fan-c", place: "translate(240,200) scale(.68)", shirt: "#004D98", ink: "#F2C300", trim: "#A50044", num: "10", numY: 84, stripes: true, numSize: 150 },
-];
-
-function Kit({ cls, place, shirt, ink, trim, name, num, numY, stripes, outline, numSize = 140 }) {
-  return (
-    <g className={"fan " + cls}>
-      <g className="jersey-hover">
-        <g transform={place}>
-          {/* yerdagi yumshoq soya */}
-          <ellipse cx="0" cy="205" rx="140" ry="20" fill="url(#jGround)" />
-          <g>
-            <use href="#jerseyShape" fill={shirt} stroke="#0A0F26" strokeWidth="6" strokeLinejoin="round" />
-          </g>
-          <g clipPath="url(#jerseyClip)">
-            {stripes && [-115, -57, 1, 59].map((x, i) => (
-              <rect key={x} x={x} y="-200" width="58" height="400" fill={i % 2 ? "#A50044" : "#004D98"} />
-            ))}
-            {/* yenglar manjeti */}
-            <path d="M-198,-104 L-160,-62 L-133,-92 L-171,-134 Z M198,-104 L160,-62 L133,-92 L171,-134 Z" fill={trim} />
-            {/* 3D: yon tomonlar qorayadi, chap-yuqoridan nur tushadi, mato burmalari */}
-            <use href="#jerseyShape" fill="url(#jShade)" />
-            <use href="#jerseyShape" fill="url(#jLight)" />
-            <path d="M-72,-110 Q-40,10 -82,172 M62,-112 Q92,20 66,174 M-8,-30 Q8,70 -6,182" fill="none" stroke="#000" strokeOpacity=".2" strokeWidth="10" strokeLinecap="round" />
-            <path d="M-92,-148 Q-44,-120 -26,-50" fill="none" stroke="#fff" strokeOpacity=".3" strokeWidth="14" strokeLinecap="round" />
-            <path d="M-115,160 Q0,178 115,160" fill="none" stroke="#000" strokeOpacity=".18" strokeWidth="10" />
-          </g>
-          {/* V shaklidagi yoqa */}
-          <path d="M-45,-191 Q0,-146 45,-191" fill="none" stroke={trim} strokeWidth="16" strokeLinecap="round" />
-          <text x="0" y="-52" textAnchor="middle" fontFamily={FONT} fontWeight="700" fontSize="36" letterSpacing="4" fill={ink} stroke="#000" strokeOpacity=".25" strokeWidth="2" paintOrder="stroke">{name}</text>
-          <text x="0" y={numY} textAnchor="middle" fontFamily={FONT} fontWeight="700" fontSize={numSize} fill={ink} stroke={outline || "#000"} strokeOpacity={outline ? 1 : .3} strokeWidth={outline ? 3 : 4} paintOrder="stroke">{num}</text>
-        </g>
-      </g>
-    </g>
-  );
-}
-
-// sarlavha qatorlari pastdan "maska" ichida ko'tariladi
-function Line({ children, ready, delay }) {
-  return (
-    <span className="block overflow-hidden pb-[.08em] -mb-[.08em]">
-      <span
-        className={`block transition-transform duration-[900ms] ease-[cubic-bezier(.2,.9,.2,1)] ${ready ? "translate-y-0" : "translate-y-[110%]"}`}
-        style={{ transitionDelay: ready ? `${delay}ms` : undefined }}
-      >{children}</span>
-    </span>
-  );
-}
+const cleanName = (v) => v
+  .replace(/[`'‘’ʻʼ´]/g, "'")
+  .toUpperCase()
+  .replace(/[^A-ZÇŞÓǴА-ЯЁЎҚҒҲ' .-]/g, "")
+  .replace(/ {2,}/g, " ")
+  .replace(/^ /, "")
+  .slice(0, 12);
 
 export default function Hero({ ready }) {
   const { t } = useLang();
   const h = t.hero;
+  const K = t.kit;
+  const {
+    teamId, selectTeam,
+    variant, setVariant,
+    edition, setEdition,
+    name, setName,
+    number, setNumber,
+    fontId, setFontId,
+    shortsNumber,
+    customLogo, setCustomLogo,
+  } = useKit();
+
+  const [fontOpen, setFontOpen] = useState(false);
+  const [spinMode, setSpinMode] = useState(false);
+  const [frame, setFrame] = useState(0);
+  const [slideKey, setSlideKey] = useState(0);
+  const drag = useRef(null);
+  const fileRef = useRef(null);
+  const fontMenuRef = useRef(null);
+  const thumbSliderRef = useRef(null);
+
+  const entry = CATALOG.find((c) => c.team.id === teamId) ?? CATALOG[0];
+  const kit = entry.kits.find((k) => k.variant === variant) ?? entry.kits[0];
+  const team = entry.team;
+  const font = FONTS.find((f) => f.id === fontId) ?? FONTS[0];
+  const hasLong = entry.kits.some((k) => k.variant === "l");
+
+  const shownName = name.trim().replace(/\s+/g, " ") || K.defaultName;
+  const shownNumber = number || "10";
+  const teamLabel = K.teams[team.id] ?? entry.club.name;
+
+  useEffect(() => {
+    if (!fontOpen) return;
+    const onDoc = (e) => {
+      if (!fontMenuRef.current?.contains(e.target)) setFontOpen(false);
+    };
+    document.addEventListener("pointerdown", onDoc);
+    return () => document.removeEventListener("pointerdown", onDoc);
+  }, [fontOpen]);
+
+  useEffect(() => {
+    if (spinMode) return preloadTeam(team, kit.variant);
+  }, [spinMode, team, kit.variant]);
+
+  function handleSlide(nextId) {
+    selectTeam(nextId);
+    setSlideKey((k) => k + 1);
+    const btn = thumbSliderRef.current?.querySelector(`[data-team="${nextId}"]`);
+    btn?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  }
+
+  function stepSlider(dir) {
+    const ids = CATALOG.map((c) => c.team.id);
+    const idx = ids.indexOf(team.id);
+    const next = ids[(idx + dir + ids.length) % ids.length];
+    handleSlide(next);
+  }
+
+  function pickEdition(ed) {
+    setEdition(ed);
+    if (ed === "away" && hasLong) setVariant("l");
+    else setVariant("f");
+    setSlideKey((k) => k + 1);
+  }
+
+  function onUploadLogo(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setCustomLogo({ name: file.name.slice(0, 18), url: reader.result });
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  }
+
+  const turn = (d) => setFrame((f) => (f + d + N) % N);
+  const onDown = (e) => {
+    drag.current = e.clientX;
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onMove = (e) => {
+    if (drag.current === null) return;
+    const dx = e.clientX - drag.current;
+    if (Math.abs(dx) < 36) return;
+    if (!spinMode) setSpinMode(true);
+    turn(dx < 0 ? 1 : -1);
+    drag.current = e.clientX;
+  };
+  const onUp = () => { drag.current = null; };
+
+  const editionFilter =
+    edition === "away" && !hasLong
+      ? "hue-rotate-[18deg] brightness-105 contrast-[1.06]"
+      : edition === "third"
+        ? "hue-rotate-[-28deg] saturate-[1.1] contrast-[1.08]"
+        : "";
+
   return (
-    <section className="pt-[clamp(44px,7vw,100px)] pb-[clamp(24px,4vw,56px)]">
-      <div className={`${wrap} grid grid-cols-[minmax(0,1.15fr)_minmax(0,.95fr)] gap-10 items-center max-[900px]:grid-cols-1`}>
-        <div>
-          <Reveal when={ready} delay={100}>
-            <span className={kicker}>{h.kicker}</span>
-          </Reveal>
-          <h1 className="font-display font-extrabold text-[clamp(32px,8.6vw,56px)] min-[901px]:text-[clamp(44px,6vw,82px)] leading-[1.02] tracking-[-.03em] mt-[22px] mb-6 text-balance">
-            {h.lines.map((line, i) => (
-              <Line key={line} ready={ready} delay={200 + i * 120}>
-                {i === h.accent ? <em className="not-italic text-accent">{line}</em> : line}{" "}
-              </Line>
-            ))}
-          </h1>
-          <Reveal when={ready} delay={600}>
-            <p className="text-[clamp(16.5px,1.5vw,19px)] font-medium text-muted max-w-[34em] m-0">{h.lead}</p>
-          </Reveal>
-          <Reveal when={ready} delay={720} className="flex flex-wrap gap-3 mt-8">
-            <a className={`${btnAccent} group`} href="#buyurtma">
-              {h.cta}
-              <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">→</span>
-            </a>
-            <a className={btnQuiet} href="#jarayon">{h.see}</a>
-          </Reveal>
-          <Reveal when={ready} delay={860}>
-            <p className="inline-flex items-center gap-3 mt-[34px] text-sm font-semibold text-muted">
-              <svg className="w-4 h-[30px] flex-none animate-bob motion-reduce:animate-none" viewBox="0 0 16 30" aria-hidden="true">
-                <path d="M8 2v22" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                <path d="M2 19l6 7 6-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              {h.cue}
-            </p>
-          </Reveal>
+    <section className="relative overflow-x-clip pt-[clamp(22px,3.5vw,44px)] pb-[clamp(44px,6vw,84px)]">
+      <div className={wrap}>
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-[clamp(24px,4vw,52px)] items-center max-[980px]:grid-cols-1">
+          {/* CHAP USTUN: sarlavha, afzalliklar, CTA va interaktiv FORMADAGI YOZUV vidjeti */}
+          <div className="min-w-0">
+            <Reveal when={ready} delay={60}>
+              <span className={kicker}>{h.kicker}</span>
+            </Reveal>
+
+            <h1 className="font-display font-extrabold uppercase text-[clamp(30px,6.8vw,50px)] min-[981px]:text-[clamp(36px,3.65vw,54px)] leading-[1.05] tracking-[-.025em] mt-3.5 mb-4 text-balance">
+              {h.lines.map((line, i) => (
+                <span key={line} className="block">
+                  {i === h.accent ? <span className="text-ink">{line}</span> : line}
+                </span>
+              ))}
+            </h1>
+
+            <Reveal when={ready} delay={140}>
+              <p className="text-[15.5px] leading-relaxed font-medium text-muted max-w-[38em] m-0 line-clamp-3">
+                {h.lead}
+              </p>
+            </Reveal>
+
+            {/* 4 ta ixcham afzallik chipi */}
+            <Reveal when={ready} delay={200} className="grid grid-cols-2 max-[480px]:grid-cols-1 gap-2 mt-5 max-w-[460px]">
+              {h.pills.map((pill) => (
+                <span
+                  key={pill}
+                  className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-line bg-[#0B1230]/75 text-[11px] font-display font-semibold tracking-[.04em] text-ink/90 truncate"
+                >
+                  <svg className="size-3.5 shrink-0 text-accent" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.4" strokeOpacity="0.5" />
+                    <path d="M5 8.2L7.1 10.3L11.2 5.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span className="truncate">{pill}</span>
+                </span>
+              ))}
+            </Reveal>
+
+            <Reveal when={ready} delay={260} className="mt-5">
+              <a className={`${btnAccent} group uppercase`} href="#konstruktor">
+                <span>{h.cta}</span>
+                <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">→</span>
+              </a>
+            </Reveal>
+
+            {/* Interaktiv tezkor konstruktor: FORMADAGI YOZUV */}
+            <Reveal when={ready} delay={320} className="mt-6 max-w-[500px]">
+              <div className={`${glassCard} p-4 max-[480px]:p-3.5`}>
+                <div className="flex items-center justify-between gap-3 mb-3">
+                  <span className="font-display font-bold text-[11px] tracking-[.1em] uppercase text-ink/90">{h.editorTitle}</span>
+                  <span className="text-[11px] font-semibold text-accent truncate">{teamLabel}</span>
+                </div>
+
+                <div className="grid grid-cols-[1.45fr_1fr] gap-2.5">
+                  <label className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-line bg-bg/75 focus-within:border-accent transition-colors min-w-0">
+                    <span className="text-[11px] font-bold tracking-[.06em] uppercase text-muted shrink-0">{h.nameLabel}</span>
+                    <input
+                      type="text"
+                      value={name}
+                      maxLength={12}
+                      autoComplete="off"
+                      spellCheck={false}
+                      aria-label={h.nameLabel}
+                      onChange={(e) => setName(cleanName(e.target.value))}
+                      className="w-full min-w-0 bg-transparent border-0 text-right font-display font-bold text-[14px] tracking-[.06em] uppercase text-ink focus:outline-none"
+                    />
+                  </label>
+
+                  <label className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-line bg-bg/75 focus-within:border-accent transition-colors min-w-0">
+                    <span className="text-[11px] font-bold tracking-[.06em] uppercase text-muted shrink-0">{h.numberLabel}</span>
+                    <input
+                      type="text"
+                      value={number}
+                      maxLength={2}
+                      inputMode="numeric"
+                      autoComplete="off"
+                      aria-label={h.numberLabel}
+                      onChange={(e) => setNumber(e.target.value.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 2))}
+                      className="w-full min-w-0 bg-transparent border-0 text-right font-display font-bold text-[15px] text-accent focus:outline-none tabular-nums"
+                    />
+                  </label>
+                </div>
+
+                {/* UY | SAFAR | UCHINCHI */}
+                <div className="grid grid-cols-3 gap-1 p-1 mt-2.5 rounded-xl border border-line bg-bg/80" role="group" aria-label={K.variantLabel}>
+                  {h.editions.map((ed) => {
+                    const active = edition === ed.id;
+                    return (
+                      <button
+                        key={ed.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => pickEdition(ed.id)}
+                        className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg font-display font-bold text-[11px] tracking-[.06em] cursor-pointer transition-all truncate ${
+                          active
+                            ? "border border-accent/80 bg-accent/12 text-ink shadow-[0_0_16px_-4px_rgb(242_163_58/.35)]"
+                            : "border border-transparent bg-transparent text-muted hover:text-ink"
+                        }`}
+                      >
+                        {active && (
+                          <span className="size-2.5 rounded-full shrink-0 border border-white/40" style={{ background: team.ink }}></span>
+                        )}
+                        <span className="truncate">{ed.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* SHRIFT + LOGO YUKLASH */}
+                <div className="grid grid-cols-2 max-[420px]:grid-cols-1 gap-2.5 mt-2.5">
+                  <div className="relative" ref={fontMenuRef}>
+                    <button
+                      type="button"
+                      aria-expanded={fontOpen}
+                      onClick={() => setFontOpen((o) => !o)}
+                      className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-line bg-bg/75 text-[11px] font-display font-semibold uppercase tracking-[.04em] text-ink cursor-pointer hover:border-accent/60 transition-colors"
+                    >
+                      <span className="truncate"><span className="text-muted">{h.fontPrefix}:</span> {K.fonts[fontId]}</span>
+                      <span aria-hidden="true" className={`text-muted transition-transform ${fontOpen ? "rotate-180" : ""}`}>⌄</span>
+                    </button>
+
+                    {fontOpen && (
+                      <div className="absolute left-0 right-0 bottom-[calc(100%+6px)] z-30 p-1.5 rounded-xl border border-line bg-[#0B1230] shadow-[0_20px_50px_-12px_rgb(0_0_0/.9)] grid grid-cols-2 gap-1">
+                        {FONTS.map((f) => (
+                          <button
+                            key={f.id}
+                            type="button"
+                            onClick={() => { setFontId(f.id); setFontOpen(false); }}
+                            aria-pressed={f.id === fontId}
+                            className="flex flex-col items-start px-2.5 py-2 rounded-lg text-left border border-transparent bg-transparent text-ink cursor-pointer hover:bg-surface aria-pressed:border-accent/60 aria-pressed:bg-accent/12 aria-pressed:text-accent"
+                          >
+                            <span className="text-[11px] font-display font-bold truncate">{K.fonts[f.id]}</span>
+                            <span className="text-[13px] opacity-80" style={{ font: `${f.weight} 13px ${[f.family, f.companion, "Oswald"].filter(Boolean).join(", ")}, sans-serif` }}>AB 10</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <input ref={fileRef} type="file" accept="image/*" onChange={onUploadLogo} className="sr-only" id="heroLogoUpload" />
+                    <button
+                      type="button"
+                      onClick={() => fileRef.current?.click()}
+                      className="flex-1 min-w-0 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-line bg-bg/75 text-[11px] font-display font-semibold uppercase tracking-[.04em] text-ink cursor-pointer hover:border-accent/60 transition-colors"
+                    >
+                      <span className="truncate">
+                        {customLogo ? customLogo.name : `+ ${h.logoUpload}`}
+                      </span>
+                      <span aria-hidden="true" className="text-muted">⌄</span>
+                    </button>
+                    {customLogo && (
+                      <button
+                        type="button"
+                        onClick={() => setCustomLogo(null)}
+                        title={h.logoClear}
+                        aria-label={h.logoClear}
+                        className="shrink-0 grid place-items-center size-9 rounded-xl border border-line bg-bg/75 text-muted hover:text-accent hover:border-accent/60 cursor-pointer"
+                      >×</button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+
+          {/* O'NG USTUN: Interaktiv FORMA SLAYDER SAHNASI (old+orqa, o'qlar, thumbnail slayder va 360°) */}
+          <div className="relative min-w-0">
+            <Tilt max={8} className={`relative w-full max-w-[650px] mx-auto ${ready ? "hero-on" : ""}`}>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-[-6%] rounded-full bg-[radial-gradient(closest-side,rgb(160_26_54/.28),rgb(28_54_148/.22)_55%,transparent_100%)] blur-2xl"
+              ></div>
+
+              {/* Chap va o'ng slayder o'qlari */}
+              <button
+                type="button"
+                onClick={() => stepSlider(-1)}
+                aria-label={h.sliderPrev}
+                className="absolute left-0 top-1/2 -translate-y-1/2 z-[6] grid place-items-center size-10 rounded-full border border-line bg-[#0B1230]/85 backdrop-blur-md text-ink text-lg cursor-pointer shadow-lg transition-all hover:border-accent hover:text-accent hover:scale-105 max-[560px]:size-9"
+              >‹</button>
+              <button
+                type="button"
+                onClick={() => stepSlider(1)}
+                aria-label={h.sliderNext}
+                className="absolute right-0 top-1/2 -translate-y-1/2 z-[6] grid place-items-center size-10 rounded-full border border-line bg-[#0B1230]/85 backdrop-blur-md text-ink text-lg cursor-pointer shadow-lg transition-all hover:border-accent hover:text-accent hover:scale-105 max-[560px]:size-9"
+              >›</button>
+
+              {/* Forma sahnasi */}
+              <div
+                key={slideKey}
+                onPointerDown={onDown}
+                onPointerMove={onMove}
+                onPointerUp={onUp}
+                onPointerCancel={onUp}
+                className="relative aspect-[16/13.5] max-[520px]:aspect-[4/4] cursor-grab active:cursor-grabbing touch-pan-y select-none animate-[kitSlide_.32s_ease] mx-3"
+              >
+                {!spinMode ? (
+                  <>
+                    <div className="kit-fan kit-fan-r absolute right-[2%] top-[5%] w-[53%] z-[1] opacity-95 pointer-events-none">
+                      <div className={`jersey-hover ${editionFilter}`}>
+                        <KitCanvas
+                          team={team} variant={kit.variant} frame={4} font={font} scale={0.75} fit
+                          name={shownName} number={shownNumber} shortsNumber={shortsNumber ? shownNumber : ""}
+                          label={`${teamLabel} — ${shownName} ${shownNumber}`}
+                          className="drop-shadow-[0_26px_30px_rgb(0_0_0/.65)]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="kit-fan kit-fan-c relative left-[10%] top-[0%] w-[62%] z-[2]">
+                      <div className={`relative jersey-hover ${editionFilter}`}>
+                        <KitCanvas
+                          team={team} variant={kit.variant} frame={0} font={font} scale={0.9} fit
+                          name={shownName} number={shownNumber} shortsNumber={shortsNumber ? shownNumber : ""}
+                          label={`${teamLabel} — ${K.front}`}
+                          className="drop-shadow-[0_32px_36px_rgb(0_0_0/.72)]"
+                        />
+                        {customLogo && (
+                          <img
+                            src={customLogo.url}
+                            alt={customLogo.name}
+                            className="pointer-events-none absolute left-[53%] top-[24%] w-[11%] aspect-square object-contain rounded-full drop-shadow-[0_2px_6px_rgba(0,0,0,.6)]"
+                          />
+                        )}
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div className={`relative mx-auto w-[74%] h-full flex items-center justify-center ${editionFilter}`}>
+                    <KitCanvas
+                      team={team} variant={kit.variant} frame={frame} font={font} scale={1} fit
+                      name={shownName} number={shownNumber} shortsNumber={shortsNumber ? shownNumber : ""}
+                      label={`${teamLabel} 360° — ${frame * 45}°`}
+                      className="drop-shadow-[0_32px_36px_rgb(0_0_0/.72)]"
+                    />
+                  </div>
+                )}
+
+                {/* Mato zoom lupasi */}
+                <div
+                  aria-hidden="true"
+                  className="max-[560px]:hidden pointer-events-none absolute left-[18%] top-[7%] z-[4] size-[64px] rounded-full border-2 border-[rgb(180_195_255/.35)] shadow-[0_14px_30px_rgba(0,0,0,.65)] overflow-hidden bg-[#152459]"
+                >
+                  <svg viewBox="0 0 64 64" className="size-full opacity-85">
+                    <defs>
+                      <pattern id="dryfitMesh" width="6" height="6" patternUnits="userSpaceOnUse">
+                        <circle cx="2" cy="2" r="1.15" fill="#070E28" />
+                        <circle cx="5" cy="5" r="0.9" fill="#091334" />
+                      </pattern>
+                    </defs>
+                    <rect width="64" height="64" fill="#1F3478" />
+                    <rect width="64" height="64" fill="url(#dryfitMesh)" />
+                  </svg>
+                </div>
+
+                {/* Hotspot 1: MATO */}
+                <div className="max-[620px]:hidden pointer-events-none absolute left-2 top-[34%] z-[4] max-w-[170px] rounded-xl border border-line bg-[#0B1230]/90 backdrop-blur-md px-3 py-2 shadow-lg">
+                  <b className="block font-display font-bold text-[10px] tracking-[.1em] uppercase text-ink">{h.hotspots.fabricTitle}</b>
+                  <span className="block mt-0.5 text-[11px] leading-snug text-muted line-clamp-2">{h.hotspots.fabricText}</span>
+                </div>
+
+                {/* Hotspot 2: KOMPLEKT */}
+                <div className="max-[620px]:hidden pointer-events-none absolute left-3 bottom-[12%] z-[4] max-w-[160px] rounded-xl border border-line bg-[#0B1230]/90 backdrop-blur-md px-3 py-2 shadow-lg">
+                  <b className="block font-display font-bold text-[10px] tracking-[.1em] uppercase text-ink">{h.hotspots.kitTitle}</b>
+                  <span className="block mt-0.5 text-[11px] leading-snug text-muted truncate">
+                    {kit.variant === "l" ? h.hotspots.kitLong : h.hotspots.kitShort}
+                  </span>
+                </div>
+
+                {/* Hotspot 3: ISM VA RAQAM */}
+                <div className="max-[620px]:hidden pointer-events-none absolute right-2 top-[3%] z-[4] max-w-[180px] rounded-xl border border-line bg-[#0B1230]/90 backdrop-blur-md px-3 py-2 shadow-lg">
+                  <b className="block font-display font-bold text-[10px] tracking-[.1em] uppercase text-ink">{h.hotspots.printTitle}</b>
+                  <span className="block mt-0.5 text-[11px] leading-snug text-accent font-semibold truncate">
+                    “{shownName} {shownNumber}”
+                  </span>
+                  <span className="block text-[10.5px] leading-snug text-muted truncate">{h.hotspots.printSub}</span>
+                </div>
+
+                {/* 360° INTERAKTIV KO'RISH tugmasi */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!spinMode) { setSpinMode(true); setFrame(1); }
+                    else turn(1);
+                  }}
+                  aria-label={`${h.hotspots.rotateTop} ${h.hotspots.rotateSub}`}
+                  className="group absolute right-[4%] bottom-[16%] z-[5] size-[74px] max-[480px]:size-[64px] rounded-full border border-line bg-[#0B1230]/90 backdrop-blur-md flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:border-accent hover:scale-105 shadow-[0_14px_30px_rgba(0,0,0,.6)]"
+                >
+                  <b className="font-display font-bold text-[14px] max-[480px]:text-[12.5px] leading-none text-ink group-hover:text-accent">
+                    {spinMode ? `${frame * 45}°` : h.hotspots.rotateTop}
+                  </b>
+                  <span className="mt-1 text-[7.5px] font-display font-semibold tracking-[.06em] uppercase text-muted leading-tight px-1">
+                    {h.hotspots.rotateSub}
+                  </span>
+                </button>
+
+                {spinMode && (
+                  <button
+                    type="button"
+                    onClick={() => setSpinMode(false)}
+                    className="absolute left-1/2 -translate-x-1/2 bottom-2 z-[5] px-3 py-1.5 rounded-full border border-line bg-[#0B1230]/90 text-[11px] font-display font-semibold text-ink hover:border-accent cursor-pointer"
+                  >
+                    {h.hotspots.backHint}
+                  </button>
+                )}
+              </div>
+            </Tilt>
+
+            {/* HERO FORMA SLAYDERI: gorizontal forma kartachalari + 5 ta rangli nuqta */}
+            <div className="mt-2 flex flex-col gap-2.5">
+              <div
+                ref={thumbSliderRef}
+                className="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory py-1 px-1"
+                role="region"
+                aria-label={K.national}
+              >
+                {CATALOG.map((c) => {
+                  const active = team.id === c.team.id;
+                  const lbl = K.teams[c.team.id] ?? c.club.name;
+                  return (
+                    <button
+                      key={c.team.id}
+                      data-team={c.team.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => handleSlide(c.team.id)}
+                      className={`snap-center shrink-0 inline-flex items-center gap-2 pr-3 pl-1.5 py-1.5 rounded-xl border cursor-pointer transition-all ${
+                        active
+                          ? "border-accent bg-accent/14 text-ink shadow-[0_0_18px_-4px_rgb(242_163_58/.45)]"
+                          : "border-line bg-[#0B1230]/80 text-muted hover:border-accent/50 hover:text-ink"
+                      }`}
+                    >
+                      <span className="relative size-8 rounded-lg overflow-hidden bg-[#132056] shrink-0">
+                        <img
+                          src={kitSrc(c.team.id, 0, "h")}
+                          alt={lbl}
+                          width="1800"
+                          height="2400"
+                          loading="lazy"
+                          decoding="async"
+                          className="absolute max-w-none w-[160%] left-[-30%] top-[-28%]"
+                        />
+                      </span>
+                      <span className="text-[11px] font-display font-semibold whitespace-nowrap">{lbl}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center justify-between gap-3 px-1">
+                <span className="text-[11.5px] font-display font-semibold text-muted truncate">
+                  {teamLabel} · {K.inAppTitle}
+                </span>
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-line bg-[#0B1230]/85" role="group" aria-label={K.club}>
+                  {HERO_DOTS.map((d) => {
+                    const active = team.id === d.id;
+                    const label = K.teams[d.id] ?? d.id;
+                    return (
+                      <button
+                        key={d.id}
+                        type="button"
+                        title={label}
+                        aria-label={label}
+                        aria-pressed={active}
+                        onClick={() => handleSlide(d.id)}
+                        style={{ backgroundColor: d.color }}
+                        className={`size-3 rounded-full cursor-pointer transition-transform border ${
+                          active ? "scale-125 border-white ring-2 ring-accent/70" : "border-white/25 opacity-75 hover:opacity-100"
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* intro tugamaguncha futbolkalar ochilmay turadi */}
-        <Tilt max={16} aria-hidden="true" className={`[&_svg]:cursor-pointer ${ready ? "hero-on" : ""}`}>
-          <svg className="w-full h-auto block max-w-[520px] mx-auto overflow-visible max-[900px]:max-w-[400px]" viewBox="0 0 480 420">
-            <defs>
-              <radialGradient id="heroGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0" stopColor="#2A3C8F" stopOpacity=".8" />
-                <stop offset="1" stopColor="#2A3C8F" stopOpacity="0" />
-              </radialGradient>
-              <linearGradient id="jShade" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stopColor="#000" stopOpacity=".38" /><stop offset=".28" stopColor="#000" stopOpacity="0" />
-                <stop offset=".72" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".45" />
-              </linearGradient>
-              <linearGradient id="jLight" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#fff" stopOpacity=".3" /><stop offset=".45" stopColor="#fff" stopOpacity="0" />
-                <stop offset="1" stopColor="#000" stopOpacity=".28" />
-              </linearGradient>
-              <radialGradient id="jGround"><stop offset="0" stopColor="#000" stopOpacity=".55" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>
-              <clipPath id="jerseyClip"><use href="#jerseyShape" /></clipPath>
-              <path id="jerseyShape" d="M-45,-191 Q0,-146 45,-191 L110,-171 L185,-91 L145,-51 L115,-79 L115,179 Q0,191 -115,179 L-115,-79 L-145,-51 L-185,-91 L-110,-171 Z" />
-            </defs>
-            <ellipse cx="240" cy="330" rx="230" ry="90" fill="url(#heroGlow)" />
-            {KITS.map((k, i) => <Kit key={k.cls} {...k} name={t.hero.jerseys[i]} />)}
-            <path d="M70,70 l3,9 9,3 -9,3 -3,9 -3,-9 -9,-3 9,-3z" fill="#F2A33A" />
-            <path d="M420,60 l2.5,7 7,2.5 -7,2.5 -2.5,7 -2.5,-7 -7,-2.5 7,-2.5z" fill="#F3F4F8" />
-            <path d="M440,330 l2,6 6,2 -6,2 -2,6 -2,-6 -6,-2 6,-2z" fill="#1FB5A0" />
-          </svg>
-        </Tilt>
+        {/* PASTKI 3 TA BENTO KARTOCHKA */}
+        <Reveal when={ready} delay={380} className="grid grid-cols-3 max-[920px]:grid-cols-1 gap-3.5 mt-[clamp(22px,3.2vw,38px)]">
+          <div className={`${glassCard} p-4 flex flex-col justify-between gap-2`}>
+            {h.bentoSteps.map((st, idx) => (
+              <a
+                key={st.label}
+                href={st.href}
+                className="group flex items-center justify-between gap-2 py-1 text-[11.5px] font-display font-semibold tracking-[.04em] text-muted no-underline transition-colors hover:text-ink"
+              >
+                <span className="truncate">
+                  <span className={idx === 0 ? "text-accent" : "text-ink/85"}>{st.label.split(".")[0]}.</span>
+                  {st.label.slice(st.label.indexOf(".") + 1)}
+                </span>
+                <span aria-hidden="true" className="text-muted transition-transform group-hover:translate-x-1 group-hover:text-accent">→</span>
+              </a>
+            ))}
+          </div>
+
+          <div className={`${glassCard} p-4 flex flex-col justify-between gap-2.5`}>
+            <div>
+              <span className="block text-[10.5px] font-display font-semibold tracking-[.1em] uppercase text-muted">{h.bentoTeamsTop}</span>
+              <b className="block mt-1 font-display font-extrabold text-[19px] leading-tight text-ink">{h.bentoTeamsCount}</b>
+            </div>
+            <div className="flex items-center gap-2">
+              {HERO_DOTS.map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => handleSlide(d.id)}
+                  title={K.teams[d.id] ?? d.id}
+                  aria-label={K.teams[d.id] ?? d.id}
+                  className={`relative size-8 rounded-full overflow-hidden border bg-[#132056] cursor-pointer transition-transform hover:scale-110 ${
+                    team.id === d.id ? "border-accent ring-1 ring-accent" : "border-line"
+                  }`}
+                >
+                  <img
+                    src={kitSrc(d.id, 0, "h")}
+                    alt={K.teams[d.id] ?? d.id}
+                    width="1800"
+                    height="2400"
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute max-w-none w-[160%] left-[-30%] top-[-28%]"
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <a
+            href="#buyurtma"
+            className={`${glassCard} p-4 flex flex-col justify-between gap-1.5 no-underline transition-colors hover:border-accent/55`}
+          >
+            <span className="block text-[10.5px] font-display font-semibold tracking-[.1em] uppercase text-muted truncate">
+              {h.bentoPriceTitle}
+            </span>
+            <strong className="font-display font-extrabold text-[clamp(18px,2vw,23px)] leading-tight text-accent uppercase">
+              {h.bentoPriceValue}
+            </strong>
+            <span className="block text-[12px] font-medium text-muted truncate">{h.bentoPriceNote}</span>
+          </a>
+        </Reveal>
       </div>
     </section>
   );

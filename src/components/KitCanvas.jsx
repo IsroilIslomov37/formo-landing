@@ -1,0 +1,154 @@
+import { useEffect, useRef, useState } from "react";
+import { FONTS, FONTS_CSS, FONT_SAMPLE, H, N, W, cutout, fontCss, layerCache, paint, prepare, ready, sharpen, garmentBox } from "../kit360/render.js";
+import { CROP } from "../kit360/measure.js";
+
+// Haqiqiy forma surati (Formo'dagi 360° kadrlar) + ism va raqam mato ustiga bosiladi. Fon shaffof.
+// Kadrlar: /kits/<jamoa>/f0..f7.jpg (kalta yeng + shortik), l0..l7.jpg (uzun yeng + shalvar) — 0 old, 4 orqa, qadam 45°.
+// f-kadrlar o'lchov uchun (600×800); chizish uchun ularning 3× nusxasi h0..h7.webp — foni olib tashlangan, alfa bilan
+// (scripts/hires-kits.mjs). Uzun yengli kadrlarning asl surati yo'q — ularning nusxasi m0..m7.webp l-kadrning o'zidan
+// (foni olingan, 3× kattalashtirilgan).
+export const kitSrc = (id, i, v = "f") => `/kits/${id}/${v}${i}.${v === "h" || v === "m" ? "webp" : "jpg"}`;
+const HI = { f: "h", l: "m" };
+// o'tkirlashtirish kuchi (render.js sharpen): asosiy va eng ko'p
+const SHARP_BASE = 0.7;
+const SHARP_MAX = 1.1;
+
+const images = new Map();
+function image(id, i, v, onLoad) {
+  const key = `${id}/${v}${i}`;
+  let im = images.get(key);
+  if (!im) {
+    im = new Image();
+    im.decoding = "async";
+    im.src = kitSrc(id, i, v);
+    images.set(key, im);
+  }
+  if (!ready(im) && onLoad) im.addEventListener("load", onLoad, { once: true });
+  return im;
+}
+
+// yuqori sifatli nusxa (bo'lmasa null); yuklangach qayta chiziladi
+const hiImage = (id, i, v, onLoad) => (HI[v] ? image(id, i, HI[v], onLoad) : null);
+
+// old tomon kadri (fit rejimida chegara uchun); yuklanmagan bo'lsa null
+const frontOf = (id, v) => images.get(`${id}/${v}0`) ?? null;
+
+// fit rejimidagi oraliq kanvas (bitta, hamma uchun umumiy — chizish sinxron)
+let offCanvas = null;
+const offscreen = () => (offCanvas ??= document.createElement("canvas"));
+
+// Bosma shriftlari Google Fonts'dan faqat kerak bo'lganda yuklanadi; yuklangach hamma kanvas qayta chiziladi
+let fontsLink = null;
+const fontListeners = new Set();
+function useFonts(font, text) {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const redraw = () => setTick((n) => n + 1);
+    fontListeners.add(redraw);
+    if (!fontsLink) {
+      fontsLink = Object.assign(document.createElement("link"), { rel: "stylesheet", href: FONTS_CSS });
+      fontsLink.onload = () => fontListeners.forEach((f) => f());
+      document.head.appendChild(fontsLink);
+      document.fonts?.addEventListener("loadingdone", () => {
+        layerCache.clear();
+        fontListeners.forEach((f) => f());
+      });
+    }
+    return () => fontListeners.delete(redraw);
+  }, []);
+  useEffect(() => {
+    document.fonts?.load(fontCss(font, 48), `${text} ${FONT_SAMPLE}`).catch(() => {});
+  }, [font, text]);
+}
+
+export default function KitCanvas({ team, variant = "f", frame = 0, name = "", number = "", shortsNumber, font = FONTS[0], scale = 0.75, fit = false, label, className = "" }) {
+  const ref = useRef(null);
+  const [tick, setTick] = useState(0);
+  useFonts(font, `${name} ${number}`);
+
+  // Bufer ekrandagi haqiqiy o'lchamga teng: brauzer tayyor kanvasni ikkinchi marta cho'zib xiralashtirmaydi
+  const [cssW, setCssW] = useState(0);
+  useEffect(() => {
+    const canvas = ref.current;
+    const ro = new ResizeObserver(([e]) => setCssW(Math.round(e.contentRect.width)));
+    ro.observe(canvas);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const w = Math.round((cssW || W * scale) * dpr);
+    if (canvas.width !== w) {
+      canvas.width = w;
+      canvas.height = Math.round((w * H) / W);
+    }
+    const repaint = () => setTick((n) => n + 1);
+    const img = image(team.id, frame, variant, repaint);
+    const back = image(team.id, 4, variant, repaint);
+    const hi = hiImage(team.id, frame, variant, repaint);
+    if (!ready(img)) return;
+    // yuqori sifatli kadr bo'lsa, o'tkirlashtirish shu kadrga nisbatan hisoblanadi
+    const hiK = hi && ready(hi) ? hi.naturalWidth / img.naturalWidth : 1;
+    const look = {
+      name, number, shortsNumber, team,
+      style: { font, scale: 1, nameColor: team.ink, numberColor: team.ink },
+    };
+    // asl suratlar o'zi yumshoq (maket) — doim SHARP_BASE o'tkirlashtiriladi, kadr cho'zilgan bo'lsa yana ko'proq
+    const sharpness = (k) => Math.min(SHARP_MAX, SHARP_BASE + Math.max(0, (k / hiK - 1) * 0.6));
+
+    if (!fit) {
+      paint(canvas, img, frame, look, ready(back) ? back : null, hi);
+      sharpen(canvas, sharpness(w / CROP.w));
+      cutout(canvas, img, hi);
+      return;
+    }
+
+    // fit: forma (old va orqa tomonlar chegarasi birlashmasi — aylantirganda o'lchami sakramaydi) qutiga to'liq sig'adi.
+    // Kadr shunday masshtabda chiziladiki, forma qismi ko'rinadigan kanvasga 1:1 ko'chadi — ortiqcha cho'zish yo'q.
+    const box = [img, ready(back) ? back : null, frontOf(team.id, variant)].filter((im) => im && ready(im)).map(garmentBox)
+      .reduce((a, b) => ({ x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), r: Math.max(a.r, b.x + b.w), b: Math.max(a.b, b.y + b.h) }),
+        { x: Infinity, y: Infinity, r: 0, b: 0 });
+    const bw = box.r - box.x, bh = box.b - box.y;
+    const k = Math.min((canvas.width * 0.94) / bw, (canvas.height * 0.96) / bh);
+    const off = offscreen();
+    off.width = Math.round(CROP.w * k);
+    off.height = Math.round(CROP.h * k);
+    paint(off, img, frame, look, ready(back) ? back : null, hi);
+    const sx = (box.x - CROP.x) * k, sy = (box.y - CROP.y) * k;
+    sharpen(off, sharpness(k), { x: sx - 2, y: sy - 2, w: bw * k + 4, h: bh * k + 4 });
+    cutout(off, img, hi);
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(off, sx, sy, bw * k, bh * k,
+      (canvas.width - bw * k) / 2, (canvas.height - bh * k) / 2, bw * k, bh * k);
+  }, [team, variant, frame, name, number, shortsNumber, font, scale, fit, tick, cssW]);
+
+  return (
+    <canvas
+      ref={ref} role="img" aria-label={label}
+      className={`block w-full h-auto aspect-[3/4] ${className}`}
+    />
+  );
+}
+
+// Jamoaning barcha burchaklari oldindan yuklanadi va yozuv joyi bo'sh vaqtda o'lchanadi — aylantirganda qotmaydi
+export function preloadTeam(team, v = "f") {
+  for (let i = 0; i < N; i += 1) { image(team.id, i, v); hiImage(team.id, i, v); }
+  const back = image(team.id, 4, v);
+  let i = 0;
+  let tries = 0;
+  let timer = 0;
+  const step = () => {
+    if (i >= N || tries > 200) return;
+    const im = image(team.id, i, v);
+    tries += 1;
+    if (ready(im)) {
+      prepare(i, im, ready(back) ? back : null);
+      i += 1;
+    } else if (im.complete) i += 1; // yuklanmagan kadr — o'tkazib yuboriladi
+    timer = setTimeout(step, 80);
+  };
+  timer = setTimeout(step, 300);
+  return () => clearTimeout(timer);
+}
