@@ -23,7 +23,10 @@ const seoVersion = crypto.createHash("sha1").update(Buffer.concat([
   fs.readFileSync(path.resolve("src/i18n.jsx")),
   fs.readFileSync(path.resolve("site.config.js")),
 ])).digest("hex").slice(0, 10);
-const OG_IMAGE = `${SITE_URL}/og.png?v=${seoVersion}`;
+// Telegram kamera keshida so'rov parametrlarini tashlab yuborishi mumkin — yangi fayl nomi ishonchliroq.
+const ogFile = `og-${seoVersion}.png`;
+fs.copyFileSync(path.resolve("public/og.png"), path.join(dist, ogFile));
+const OG_IMAGE = `${SITE_URL}/${ogFile}`;
 const url = (lang, page = null) => SITE_URL + pagePath(lang, page);
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

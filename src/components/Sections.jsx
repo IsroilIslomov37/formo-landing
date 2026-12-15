@@ -317,8 +317,8 @@ export function Footer() {
   const [copied, setCopied] = useState(false);
 
   async function share() {
-    const image = document.querySelector('meta[property="og:image"]')?.content;
-    const version = image ? new URL(image, location.href).searchParams.get("v") : null;
+    const image = document.querySelector('meta[property="og:image"]')?.content || "";
+    const version = image.match(/og-([0-9a-f]+)\.png/)?.[1] || new URL(image || location.href, location.href).searchParams.get("v");
     const link = location.origin + pagePath(lang, page) + (version ? `?v=${version}` : "");
     try {
       await navigator.clipboard.writeText(link);
