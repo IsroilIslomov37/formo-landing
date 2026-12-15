@@ -314,6 +314,21 @@ const FootIcon = ({ children }) => (
 export function Footer() {
   const { t, lang, page } = useLang();
   const F = t.footer;
+  const [copied, setCopied] = useState(false);
+
+  async function share() {
+    const image = document.querySelector('meta[property="og:image"]')?.content;
+    const version = image ? new URL(image, location.href).searchParams.get("v") : null;
+    const link = location.origin + pagePath(lang, page) + (version ? `?v=${version}` : "");
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  }
+
   return (
     <footer className="border-t border-line bg-bg2/65 pt-[clamp(44px,6vw,72px)] pb-[max(28px,env(safe-area-inset-bottom))]">
       <div className={wrap}>
@@ -351,7 +366,10 @@ export function Footer() {
 
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 mt-[clamp(36px,5vw,56px)] pt-6 border-t border-line">
           <span className="text-sm font-semibold text-muted">© {new Date().getFullYear()} Formo. {F.rights}</span>
-          <a href="#top" className="grid place-items-center size-10 rounded-full border border-line bg-surface text-ink no-underline transition-colors hover:border-accent hover:text-accent" aria-label={F.top}>↑</a>
+          <div className="flex items-center gap-5 ml-auto">
+            <button type="button" onClick={share} aria-live="polite" className={footLink}>{copied ? F.copied : F.share}</button>
+            <a href="#top" className="grid place-items-center size-10 rounded-full border border-line bg-surface text-ink no-underline transition-colors hover:border-accent hover:text-accent" aria-label={F.top}>↑</a>
+          </div>
         </div>
       </div>
     </footer>

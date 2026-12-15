@@ -1,5 +1,6 @@
 // Build'dan keyin ishlaydi: har bir til uchun tayyor HTML yozadi (SEO uchun),
 // shuningdek sitemap.xml va robots.txt yaratadi.
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -16,7 +17,13 @@ let template = fs.readFileSync(path.join(dist, "index.html"), "utf8");
 // CSS HTML ichiga joylanadi: alohida bloklovchi so'rov bo'lmaydi (birinchi ko'rinish tezroq)
 template = template.replace(/<link rel="stylesheet"[^>]*href="(\/assets\/[^"]+\.css)"[^>]*>/, (_, href) => `<style>${fs.readFileSync(path.join(dist, href), "utf8")}</style>`);
 const LANGS = Object.keys(PATHS);
-const OG_IMAGE = `${SITE_URL}/og.png`;
+// Telegram/WhatsApp keshni URL bo'yicha saqlaydi: meta yoki rasm o'zgarganda yangi versiya yaratamiz.
+const seoVersion = crypto.createHash("sha1").update(Buffer.concat([
+  fs.readFileSync(path.resolve("public/og.png")),
+  fs.readFileSync(path.resolve("src/i18n.jsx")),
+  fs.readFileSync(path.resolve("site.config.js")),
+])).digest("hex").slice(0, 10);
+const OG_IMAGE = `${SITE_URL}/og.png?v=${seoVersion}`;
 const url = (lang, page = null) => SITE_URL + pagePath(lang, page);
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

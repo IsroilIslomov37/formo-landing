@@ -230,6 +230,8 @@ const uz = {
     cols: { company: "Kompaniya", help: "Yordam", legal: "Huquqiy" },
     rights: "Barcha huquqlar himoyalangan.",
     top: "Yuqoriga",
+    share: "Havolani ulashish",
+    copied: "Havola nusxalandi",
   },
   pageCommon: {
     contactTitle: "Savollar qoldimi?",
@@ -642,6 +644,8 @@ const ru = {
     cols: { company: "Компания", help: "Помощь", legal: "Документы" },
     rights: "Все права защищены.",
     top: "Наверх",
+    share: "Поделиться ссылкой",
+    copied: "Ссылка скопирована",
   },
   pageCommon: {
     contactTitle: "Остались вопросы?",
@@ -1054,6 +1058,8 @@ const en = {
     cols: { company: "Company", help: "Help", legal: "Legal" },
     rights: "All rights reserved.",
     top: "Back to top",
+    share: "Share link",
+    copied: "Link copied",
   },
   pageCommon: {
     contactTitle: "Still have questions?",
