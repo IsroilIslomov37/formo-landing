@@ -41,15 +41,6 @@
       ]
     },
     {
-      "source": "/og-[0-9a-f]+\\.png",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
-    },
-    {
       "source": "/(favicon.svg|icon-192.png|icon-512.png|apple-touch-icon.png|og.png|site.webmanifest)",
       "headers": [
         {
