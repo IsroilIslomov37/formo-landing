@@ -463,7 +463,35 @@ function maskOf(img) {
   }
   return maskCanvases.get(img);
 }
-export const garmentBox = (img) => maskOf(img).box;
+// h-kadrning foni oldindan olingan — chegara uning alfa kanalidan topiladi (matte hisoblanmaydi, ~1 s tejaladi).
+// Katta surat createImageBitmap bilan asosiy oqimdan tashqarida ochiladi va kichraytiriladi.
+const alphaBoxes = new WeakMap();
+const boxJobs = new WeakMap();
+export const hasBox = (hi) => alphaBoxes.has(hi);
+export function measureBox(img, hi) {
+  if (!boxJobs.has(hi)) {
+    const w = img.naturalWidth, h = img.naturalHeight;
+    const scan = (src) => {
+      const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
+      const x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(src, 0, 0, w, h);
+      const a = x.getImageData(0, 0, w, h).data;
+      let x0 = w, y0 = h, x1 = 0, y1 = 0;
+      for (let p = 0; p < w * h; p += 1) {
+        if (a[p * 4 + 3] < 24) continue;
+        const px = p % w, py = (p - px) / w;
+        if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
+      }
+      alphaBoxes.set(hi, { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 });
+    };
+    const job = typeof createImageBitmap === 'function'
+      ? createImageBitmap(hi, { resizeWidth: w, resizeHeight: h }).then((bmp) => { scan(bmp); bmp.close?.(); })
+      : Promise.reject(new Error('no createImageBitmap'));
+    boxJobs.set(hi, job.catch(() => scan(hi)));
+  }
+  return boxJobs.get(hi);
+}
+export const garmentBox = (img, hi = null) => (hi && alphaBoxes.has(hi) ? alphaBoxes.get(hi) : maskOf(img).box);
 
 // hi berilsa (va yuklangan bo'lsa) hech narsa qilinmaydi — h-kadrning foni oldindan olib tashlangan (scripts/matte-kits.py)
 export function cutout(canvas, img, hi = null) {

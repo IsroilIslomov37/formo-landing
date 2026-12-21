@@ -70,12 +70,23 @@ export default function Kit() {
   const [note, setNote] = useState("");
   const [showGuide, setShowGuide] = useState(false);
   const drag = useRef(null);
+  const sectionRef = useRef(null);
+  const [near, setNear] = useState(false);
 
   const entry = CATALOG.find((c) => c.team.id === teamId) ?? CATALOG[0];
   const kit = entry.kits.find((k) => k.variant === variant) ?? entry.kits[0];
   const team = entry.team;
   const font = FONTS.find((f) => f.id === fontId) ?? FONTS[0];
-  useEffect(() => preloadTeam(team, kit.variant), [team, kit.variant]);
+  // barcha burchaklar faqat konstruktor ekranga yaqinlashganda yuklanadi — hero avtoslayderi har soniyada jamoani
+  // almashtiradi, aks holda har jamoa uchun 16 ta surat yuklanib, fon vazifalari sahifani qotirardi
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") { setNear(true); return; }
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: "200px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => { if (near) return preloadTeam(team, kit.variant); }, [near, team, kit.variant]);
 
   const teamName = (e) => K.teams[e.team.id] ?? e.club.name;
   const shownName = name.trim().replace(/\s+/g, " ");
@@ -141,7 +152,7 @@ export default function Kit() {
   }
 
   return (
-    <section id="konstruktor" className={section}>
+    <section id="konstruktor" ref={sectionRef} className={section}>
       <div className={wrap}>
         <SecHead kicker={K.kicker} title={K.title}>{K.lead}</SecHead>
 

@@ -20,14 +20,14 @@ html.intro #root{opacity:0}
 #intro .is{animation:iSliver .45s cubic-bezier(.2,.9,.2,1) .22s both}
 #intro .iw{display:flex;overflow:hidden;font:600 clamp(26px,5vw,44px)/1.25 "Unbounded Variable","Arial Black",system-ui,sans-serif;letter-spacing:.32em;margin-right:-.32em;color:#F3F4F8}
 #intro .iw span{display:block;animation:iRise .45s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(.3s + var(--i)*.05s)}
-#intro .ibar{position:absolute;left:0;bottom:0;width:100%;height:3px;background:#F2A33A;transform-origin:0 50%;transform:scaleX(0);animation:iBar 1s cubic-bezier(.3,.6,.2,1) forwards}
-#intro.out .ibar{animation:none;transform:scaleX(1);transition:transform .2s ease-out}
+#intro .ibar{position:absolute;left:0;bottom:0;width:100%;height:3px;background:#F2A33A;transform-origin:0 50%;transform:scaleX(0)}
+#intro .ipct{position:absolute;left:max(16px,4vw);bottom:max(20px,4vh);font:700 clamp(40px,8vw,96px)/1 "Oswald Variable","Arial Narrow",Impact,sans-serif;color:rgb(243 244 248/.9);font-variant-numeric:tabular-nums}
+#intro .ipct i{font-style:normal;color:#F2A33A}
 #intro button{position:absolute;right:max(16px,4vw);bottom:max(24px,4vh);font:600 14px system-ui,sans-serif;color:#8E97B8;background:none;border:0;cursor:pointer}
 #intro button:hover{color:#F3F4F8}
 @keyframes iMark{from{opacity:0;transform:translate3d(0,14px,0) scale(.86)}}
 @keyframes iSliver{from{opacity:0;transform:translate3d(28px,-28px,0)}}
 @keyframes iRise{from{transform:translate3d(0,110%,0)}}
-@keyframes iBar{to{transform:scaleX(.9)}}
 </style>
 <script>
 // Intro har safar sayt ochilganda ko'rsatiladi.
@@ -89,9 +89,32 @@ html.intro #root{opacity:0}
     </div>
     <div class="iw"><span style="--i:0">F</span><span style="--i:1">O</span><span style="--i:2">R</span><span style="--i:3">M</span><span style="--i:4">O</span></div>
   </div>
+  <div class="ipct"><span>00</span><i>%</i></div>
   <div class="ibar"></div>
   <button type="button" tabindex="-1"></button>
 </div>
+<script>
+// Intro hisoblagichi: kutish paytida 90% gacha sekin o'sadi, sahifa tayyor bo'lgach (__introDone) 100% ga yetadi
+(function () {
+  var el = document.getElementById("intro");
+  if (!el || !document.documentElement.classList.contains("intro")) return;
+  var num = el.querySelector(".ipct span"), bar = el.querySelector(".ibar");
+  var t0 = performance.now(), target = 0, shown = 0, full = null;
+  window.__introDone = function () {
+    target = 100;
+    return new Promise(function (r) { full = r; if (shown >= 100) r(); });
+  };
+  (function tick(now) {
+    if (target < 100) target = Math.max(target, 90 * (1 - Math.exp(-(now - t0) / 900)));
+    shown += (target - shown) * (target === 100 ? 0.3 : 0.2);
+    if (target - shown < 0.5) shown = target;
+    num.textContent = String(Math.round(shown)).padStart(2, "0");
+    bar.style.transform = "scaleX(" + shown / 100 + ")";
+    if (shown < 100) requestAnimationFrame(tick);
+    else if (full) full();
+  })(t0);
+})();
+</script>
 <div id="root"></div>
 <noscript>
 <style>
