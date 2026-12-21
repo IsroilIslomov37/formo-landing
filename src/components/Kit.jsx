@@ -6,7 +6,7 @@ import { FONTS, N } from "../kit360/render.js";
 import { CATALOG } from "../catalog.js";
 import { PRESETS, SIZE_GUIDE, TELEGRAM } from "../data.js";
 import { useKit } from "../kitState.jsx";
-import { wrap, section, btnAccent, SecHead, colVars, glassCard } from "../ui.jsx";
+import { wrap, section, btnAccent, SecHead, glassCard } from "../ui.jsx";
 
 const pressed = "aria-pressed:text-accent aria-pressed:border-accent aria-pressed:bg-accent/12";
 const toggleBtn = `font-display font-semibold text-[12.5px] leading-none text-muted bg-transparent border border-transparent rounded-[10px] px-3.5 py-2.5 cursor-pointer transition-colors ${pressed}`;
@@ -78,8 +78,8 @@ export default function Kit() {
   useEffect(() => preloadTeam(team, kit.variant), [team, kit.variant]);
 
   const teamName = (e) => K.teams[e.team.id] ?? e.club.name;
-  const shownName = name.trim().replace(/\s+/g, " ") || K.defaultName;
-  const shownNumber = number || "10";
+  const shownName = name.trim().replace(/\s+/g, " ");
+  const shownNumber = number;
   const sizeRow = kit.sizes.find((s) => s.size === size && s.available) ?? kit.sizes.find((s) => s.available);
   const discountPct = quantity >= 10 ? 15 : quantity >= 5 ? 10 : 0;
   const back = BACK.has(frame);
@@ -145,9 +145,9 @@ export default function Kit() {
       <div className={wrap}>
         <SecHead kicker={K.kicker} title={K.title}>{K.lead}</SecHead>
 
-        <Reveal className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4 max-[760px]:grid-cols-1">
+        <Reveal className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4 max-[900px]:grid-cols-1">
           {/* chap: haqiqiy forma, 360° aylanadi */}
-          <div className={`${glassCard} self-start sticky top-[calc(var(--header-h)+16px)] max-[760px]:static flex flex-col items-center gap-3 p-6 max-[480px]:p-4 bg-[radial-gradient(380px_320px_at_50%_50%,rgb(128_24_48/.24),rgb(22_34_95/.55)_50%,transparent_75%)]`}>
+          <div className={`${glassCard} self-start sticky top-[calc(var(--header-h)+16px)] max-[900px]:static flex flex-col items-center gap-3 p-6 max-[480px]:p-4 bg-[radial-gradient(380px_320px_at_50%_50%,rgb(128_24_48/.24),rgb(22_34_95/.55)_50%,transparent_75%)]`}>
             <div className="inline-flex p-1 gap-1 rounded-[14px] bg-bg/80 border border-line" role="group" aria-label={K.viewAria}>
               <button type="button" className={toggleBtn} aria-pressed={!back} onClick={() => setFrame(0)}>{K.front}</button>
               <button type="button" className={toggleBtn} aria-pressed={back} onClick={() => setFrame(4)}>{K.back}</button>
@@ -186,13 +186,13 @@ export default function Kit() {
               <button type="button" onClick={shuffle} aria-label={K.shuffleAria} className={`${chip} text-accent border-accent/40`}>{K.shuffle}</button>
             </div>
 
-            <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-bg/80 border border-line" role="tablist" aria-label={K.tabsAria}>
+            <div className="grid grid-cols-4 max-[360px]:grid-cols-2 gap-1 p-1 rounded-2xl bg-bg/80 border border-line" role="tablist" aria-label={K.tabsAria}>
               {TAB_IDS.map((id, i) => (
                 <button
                   key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={tab === id} aria-controls="kit-panel"
                   onClick={() => setTab(id)}
-                  className="font-display font-semibold text-[12.5px] max-[420px]:text-[11px] leading-none text-muted py-3 rounded-xl bg-transparent border-0 cursor-pointer transition-colors aria-selected:bg-accent/12 aria-selected:text-accent truncate px-1"
-                ><span className="opacity-60">{i + 1}.</span> {K.tabs[id]}</button>
+                  className="font-display font-semibold text-[12.5px] max-[420px]:text-[10.5px] max-[420px]:tracking-[-.01em] leading-tight text-muted py-3 rounded-xl bg-transparent border-0 cursor-pointer transition-colors aria-selected:bg-accent/12 aria-selected:text-accent wrap-fit px-1 max-[420px]:px-0.5"
+                ><span className="opacity-60 max-[1100px]:hidden">{i + 1}.</span> {K.tabs[id]}</button>
               ))}
             </div>
 
@@ -203,15 +203,15 @@ export default function Kit() {
                     const teams = CATALOG.filter((c) => c.team.kind === kind);
                     return (
                     <Field key={kind} label={K[kind]}>
-                      <div className="grid grid-cols-[repeat(var(--c6),minmax(0,1fr))] max-[1100px]:grid-cols-[repeat(var(--c4),minmax(0,1fr))] max-[760px]:grid-cols-[repeat(var(--c6),minmax(0,1fr))] max-[480px]:grid-cols-[repeat(var(--c4),minmax(0,1fr))] gap-2"
-                        style={colVars(teams.length, 6, 4)} role="group" aria-label={K[kind]}>
+                      <div className="grid grid-cols-[repeat(auto-fill,minmax(78px,1fr))] gap-2"
+                        role="group" aria-label={K[kind]}>
                         {teams.map((c) => (
                           <button key={c.team.id} type="button" className={teamBtn} aria-pressed={c.team.id === teamId} onClick={() => chooseTeam(c.team.id)}>
                             <span className="relative block w-full aspect-square overflow-hidden rounded-xl bg-[radial-gradient(75%_75%_at_50%_45%,#1B2A6E_0%,#0E1640_100%)]">
                               <img src={kitSrc(c.team.id, 0, "h")} alt={teamName(c)} width="1800" height="2400" loading="lazy" decoding="async"
                                 className="absolute max-w-none w-[150%] left-[-25%] top-[-30%]" />
                             </span>
-                            <span className="w-full truncate text-center text-[11px] font-semibold leading-tight text-muted group-aria-pressed:text-accent">{teamName(c)}</span>
+                            <span className="w-full wrap-fit text-center text-[11px] max-[480px]:text-[10.5px] font-semibold leading-tight text-muted group-aria-pressed:text-accent">{teamName(c)}</span>
                           </button>
                         ))}
                       </div>
@@ -222,7 +222,7 @@ export default function Kit() {
                     <Field label={K.variantLabel}>
                       <div className="grid grid-cols-2 gap-2" role="group" aria-label={K.variantLabel}>
                         {entry.kits.map((k) => (
-                          <button key={k.variant} type="button" className={`${optBtn} px-3 truncate`} aria-pressed={k.variant === kit.variant}
+                          <button key={k.variant} type="button" className={`${optBtn} px-3 wrap-fit leading-tight!`} aria-pressed={k.variant === kit.variant}
                             onClick={() => { setVariant(k.variant); setFrame(0); }}>{K.variants[k.variant]}</button>
                         ))}
                       </div>
@@ -247,8 +247,8 @@ export default function Kit() {
                   </Field>
                   <div className={rowCls}>
                     <div className="min-w-0">
-                      <b className="block text-[15px] truncate">{K.shortsTitle}</b>
-                      <small className="text-[13px] text-muted font-semibold truncate block">{K.shortsSub}</small>
+                      <b className="block text-[15px] wrap-fit">{K.shortsTitle}</b>
+                      <small className="text-[13px] text-muted font-semibold wrap-fit block">{K.shortsSub}</small>
                     </div>
                     <Switch checked={shortsNumber} onChange={(v) => { setShortsNumber(v); setFrame(0); }} label={K.shortsTitle} />
                   </div>
@@ -328,7 +328,7 @@ export default function Kit() {
                           type="button"
                           aria-pressed={quantity === opt.q}
                           onClick={() => setQuantity(opt.q)}
-                          className={`${optBtn} px-2 truncate`}
+                          className={`${optBtn} px-2 wrap-fit leading-tight!`}
                         >
                           {opt.label}
                         </button>
@@ -342,7 +342,7 @@ export default function Kit() {
             {/* tanlangan forma va narx — har doim ko'rinib turadi */}
             <div className="flex flex-wrap items-center justify-between gap-3.5 pt-[18px] border-t border-line">
               <div className="min-w-0">
-                <small className="block text-[13px] text-muted font-semibold truncate">
+                <small className="block text-[13px] text-muted font-semibold wrap-fit">
                   {teamName(entry)} · {K.variants[kit.variant]} · {sizeRow?.size} · {shownName} {shownNumber}
                 </small>
                 <strong className="font-display font-bold text-xl leading-[1.2] tracking-[-.015em] text-accent">

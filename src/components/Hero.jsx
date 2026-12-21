@@ -52,8 +52,9 @@ export default function Hero({ ready }) {
   const font = FONTS.find((f) => f.id === fontId) ?? FONTS[0];
   const hasLong = entry.kits.some((k) => k.variant === "l");
 
-  const shownName = name.trim().replace(/\s+/g, " ") || K.defaultName;
-  const shownNumber = number || "10";
+  const shownName = name.trim().replace(/\s+/g, " ");
+  const shownNumber = number;
+  const printLabel = `${shownName} ${shownNumber}`.trim();
   const teamLabel = K.teams[team.id] ?? entry.club.name;
 
   useEffect(() => {
@@ -101,7 +102,7 @@ export default function Hero({ ready }) {
   }, []);
 
   useEffect(() => {
-    if (!inView || hiddenPause || spinMode || fontOpen) return;
+    if (!ready || !inView || hiddenPause || spinMode || fontOpen) return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const ids = CATALOG.map((c) => c.team.id);
     const idx = ids.indexOf(team.id);
@@ -116,7 +117,7 @@ export default function Hero({ ready }) {
     }
     const timer = window.setInterval(() => stepSlider(1), AUTOPLAY_MS);
     return () => window.clearInterval(timer);
-  }, [inView, hiddenPause, spinMode, fontOpen, team.id, variant]);
+  }, [ready, inView, hiddenPause, spinMode, fontOpen, team.id, variant]);
 
   function pickEdition(ed) {
     setEdition(ed);
@@ -169,7 +170,7 @@ export default function Hero({ ready }) {
               <span className={kicker}>{h.kicker}</span>
             </Reveal>
 
-            <h1 className="font-display font-extrabold uppercase text-[clamp(30px,6.8vw,50px)] min-[981px]:text-[clamp(36px,3.65vw,54px)] leading-[1.05] tracking-[-.025em] mt-3.5 mb-4 text-balance">
+            <h1 className="font-display font-extrabold uppercase text-[clamp(30px,6.8vw,50px)] min-[981px]:text-[clamp(36px,3.65vw,54px)] land:text-[clamp(26px,4.2vw,34px)] leading-[1.05] tracking-[-.025em] mt-3.5 mb-4 text-balance">
               {h.lines.map((line, i) => (
                 <span key={line} className="block">
                   {i === h.accent ? <span className="text-ink">{line}</span> : line}
@@ -178,7 +179,7 @@ export default function Hero({ ready }) {
             </h1>
 
             <Reveal when={ready} delay={140}>
-              <p className="text-[15.5px] leading-relaxed font-medium text-muted max-w-[38em] m-0 line-clamp-3">
+              <p className="text-[15.5px] leading-relaxed font-medium text-muted max-w-[38em] m-0">
                 {h.lead}
               </p>
             </Reveal>
@@ -188,13 +189,13 @@ export default function Hero({ ready }) {
               {h.pills.map((pill) => (
                 <span
                   key={pill}
-                  className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-line bg-[#0B1230]/75 text-[11px] font-display font-semibold tracking-[.04em] text-ink/90 truncate"
+                  className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-line bg-[#0B1230]/75 text-[11px] font-display font-semibold tracking-[.04em] leading-tight text-ink/90 min-w-0"
                 >
                   <svg className="size-3.5 shrink-0 text-accent" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.4" strokeOpacity="0.5" />
                     <path d="M5 8.2L7.1 10.3L11.2 5.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
-                  <span className="truncate">{pill}</span>
+                  <span className="wrap-fit min-w-0">{pill}</span>
                 </span>
               ))}
             </Reveal>
@@ -209,9 +210,9 @@ export default function Hero({ ready }) {
             {/* Interaktiv tezkor konstruktor: FORMADAGI YOZUV */}
             <Reveal when={ready} delay={320} className="mt-6 max-w-[500px]">
               <div className={`${glassCard} p-4 max-[480px]:p-3.5`}>
-                <div className="flex items-center justify-between gap-3 mb-3">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-3">
                   <span className="font-display font-bold text-[11px] tracking-[.1em] uppercase text-ink/90">{h.editorTitle}</span>
-                  <span className="text-[11px] font-semibold text-accent truncate">{teamLabel}</span>
+                  <span className="text-[11px] font-semibold text-accent wrap-fit text-right min-w-0">{teamLabel}</span>
                 </div>
 
                 <div className="grid grid-cols-[1.45fr_1fr] gap-2.5">
@@ -254,14 +255,14 @@ export default function Hero({ ready }) {
                         type="button"
                         aria-pressed={active}
                         onClick={() => pickEdition(ed.id)}
-                        className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg font-display font-bold text-[11px] tracking-[.06em] cursor-pointer transition-all truncate ${
+                        className={`flex items-center justify-center gap-1.5 py-2 px-2 max-[420px]:px-1 max-[360px]:px-0.5 rounded-lg font-display font-bold text-[11px] max-[360px]:text-[10px] tracking-[.06em] max-[420px]:tracking-[.01em] max-[420px]:gap-1 cursor-pointer transition-all truncate ${
                           active
                             ? "border border-accent/80 bg-accent/12 text-ink shadow-[0_0_16px_-4px_rgb(242_163_58/.35)]"
                             : "border border-transparent bg-transparent text-muted hover:text-ink"
                         }`}
                       >
                         {active && (
-                          <span className="size-2.5 rounded-full shrink-0 border border-white/40" style={{ background: team.ink }}></span>
+                          <span className="size-2.5 rounded-full shrink-0 border border-white/40 max-[360px]:hidden" style={{ background: team.ink }}></span>
                         )}
                         <span className="truncate">{ed.label}</span>
                       </button>
@@ -435,7 +436,7 @@ export default function Hero({ ready }) {
                 <div className="max-[620px]:hidden pointer-events-none absolute right-2 top-[3%] z-[4] max-w-[180px] rounded-xl border border-line bg-[#0B1230]/90 backdrop-blur-md px-3 py-2 shadow-lg">
                   <b className="block font-display font-bold text-[10px] tracking-[.1em] uppercase text-ink">{h.hotspots.printTitle}</b>
                   <span className="block mt-0.5 text-[11px] leading-snug text-accent font-semibold truncate">
-                    “{shownName} {shownNumber}”
+                    {printLabel ? `“${printLabel}”` : "—"}
                   </span>
                   <span className="block text-[10.5px] leading-snug text-muted truncate">{h.hotspots.printSub}</span>
                 </div>
@@ -512,7 +513,7 @@ export default function Hero({ ready }) {
               </div>
 
               <div className="flex items-center justify-between gap-3 px-1">
-                <span className="text-[11.5px] font-display font-semibold text-muted truncate">
+                <span className="text-[11.5px] font-display font-semibold text-muted wrap-fit min-w-0">
                   {teamLabel} · {K.inAppTitle}
                 </span>
                 <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-line bg-[#0B1230]/85" role="group" aria-label={K.club}>
@@ -549,7 +550,7 @@ export default function Hero({ ready }) {
                 href={st.href}
                 className="group flex items-center justify-between gap-2 py-1 text-[11.5px] font-display font-semibold tracking-[.04em] text-muted no-underline transition-colors hover:text-ink"
               >
-                <span className="truncate">
+                <span className="wrap-fit min-w-0">
                   <span className={idx === 0 ? "text-accent" : "text-ink/85"}>{st.label.split(".")[0]}.</span>
                   {st.label.slice(st.label.indexOf(".") + 1)}
                 </span>
@@ -599,7 +600,7 @@ export default function Hero({ ready }) {
             <strong className="font-display font-extrabold text-[clamp(18px,2vw,23px)] leading-tight text-accent uppercase">
               {h.bentoPriceValue}
             </strong>
-            <span className="block text-[12px] font-medium text-muted truncate">{h.bentoPriceNote}</span>
+            <span className="block text-[12px] font-medium text-muted wrap-fit">{h.bentoPriceNote}</span>
           </a>
         </Reveal>
       </div>

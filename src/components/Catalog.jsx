@@ -83,7 +83,7 @@ function Viewer({ entry, onClose }) {
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <small className="block text-[12px] font-bold tracking-[.1em] uppercase text-accent">{K[entry.team.kind]}</small>
-              <h3 className="m-0 mt-1.5 font-display font-bold text-[clamp(22px,3vw,32px)] leading-tight tracking-[-.02em] truncate">{name}</h3>
+              <h3 className="m-0 mt-1.5 font-display font-bold text-[clamp(22px,3vw,32px)] leading-tight tracking-[-.02em] wrap-fit">{name}</h3>
             </div>
             <button type="button" onClick={onClose} aria-label={C.close}
               className="grid place-items-center shrink-0 size-11 rounded-full border border-line bg-bg2 text-ink text-xl cursor-pointer transition-colors hover:border-accent hover:text-accent">×</button>
@@ -93,7 +93,7 @@ function Viewer({ entry, onClose }) {
             <div className="grid grid-cols-2 gap-2" role="group" aria-label={K.variantLabel}>
               {entry.kits.map((k) => (
                 <button key={k.variant} type="button" aria-pressed={k.variant === kit.variant} onClick={() => { setVariant(k.variant); setFrame(0); }}
-                  className={`font-display font-semibold text-[12.5px] leading-tight px-3 py-3 rounded-xl border border-line bg-bg2 text-ink cursor-pointer transition-colors truncate ${pressed}`}>{K.variants[k.variant]}</button>
+                  className={`font-display font-semibold text-[12.5px] leading-tight px-3 py-3 rounded-xl border border-line bg-bg2 text-ink cursor-pointer transition-colors wrap-fit ${pressed}`}>{K.variants[k.variant]}</button>
               ))}
             </div>
           )}
@@ -101,7 +101,7 @@ function Viewer({ entry, onClose }) {
           <dl className="m-0 grid gap-2.5">
             <div className="flex justify-between gap-4 px-4 py-3 rounded-2xl bg-bg2 border border-line">
               <dt className="text-sm font-semibold text-muted">{C.includes}</dt>
-              <dd className="m-0 text-sm font-bold text-right truncate">{K.variants[kit.variant]}</dd>
+              <dd className="m-0 text-sm font-bold text-right wrap-fit">{K.variants[kit.variant]}</dd>
             </div>
             <div className="flex justify-between gap-4 px-4 py-3 rounded-2xl bg-bg2 border border-line">
               <dt className="text-sm font-semibold text-muted">{C.sizes}</dt>
@@ -240,31 +240,31 @@ export default function Catalog() {
                     </button>
                     <div className="flex flex-col gap-2 p-3.5 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10.5px] font-display font-bold uppercase tracking-[.08em] text-accent truncate">
+                        <span className="text-[10.5px] font-display font-bold uppercase tracking-[.08em] text-accent wrap-fit min-w-0">
                           {K[c.team.kind]}
                         </span>
                         <span className="text-[10.5px] font-semibold text-muted shrink-0">
                           {c.kits.length > 1 ? "2x" : "1x"}
                         </span>
                       </div>
-                      <h3 className="m-0 font-display font-bold text-[15px] leading-tight truncate text-ink">
+                      <h3 className="m-0 font-display font-bold text-[15px] leading-tight wrap-fit text-ink">
                         {teamName}
                       </h3>
-                      <span className="text-[12.5px] font-semibold text-muted truncate">
+                      <span className="text-[12.5px] font-semibold text-muted wrap-fit">
                         {C.inApp}
                       </span>
                       <div className="grid grid-cols-2 gap-1.5 mt-auto pt-2">
                         <button
                           type="button"
                           onClick={() => setOpen(c)}
-                          className="px-2.5 py-2 rounded-xl border border-line bg-bg/70 text-[11.5px] font-display font-semibold text-ink cursor-pointer transition-colors hover:border-accent hover:text-accent truncate"
+                          className="px-2.5 max-[700px]:px-1 py-2 rounded-xl border border-line bg-bg/70 text-[11.5px] max-[700px]:text-[10.5px] font-display font-semibold text-ink cursor-pointer transition-colors hover:border-accent hover:text-accent wrap-fit leading-tight"
                         >
                           {C.open}
                         </button>
                         <button
                           type="button"
                           onClick={() => chooseForBuilder(c)}
-                          className="px-2.5 py-2 rounded-xl border border-accent/40 bg-accent/12 text-[11.5px] font-display font-bold text-accent cursor-pointer transition-colors hover:bg-accent hover:text-[#070B1E] truncate"
+                          className="px-2.5 max-[700px]:px-1 py-2 rounded-xl border border-accent/40 bg-accent/12 text-[11.5px] max-[700px]:text-[10.5px] font-display font-bold text-accent cursor-pointer transition-colors hover:bg-accent hover:text-[#070B1E] wrap-fit leading-tight"
                         >
                           {C.select}
                         </button>

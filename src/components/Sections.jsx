@@ -33,7 +33,7 @@ export function Features() {
                   <span className="px-2.5 py-1 rounded-full border border-line bg-bg/70 text-[11px] font-semibold text-muted">{K.fonts[fontId]}</span>
                 </div>
                 <h3 className="m-0 font-display font-bold text-xl text-ink">{F.items[0].title}</h3>
-                <p className="m-0 mt-1.5 text-[14.5px] text-muted font-medium max-w-[38em] line-clamp-2">{F.items[0].text}</p>
+                <p className="m-0 mt-1.5 text-[14.5px] text-muted font-medium max-w-[38em]">{F.items[0].text}</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 {FONTS.map((f) => (
@@ -57,7 +57,7 @@ export function Features() {
               <div>
                 <span className="font-display font-bold text-[11px] tracking-[.1em] uppercase text-accent">02</span>
                 <h3 className="m-0 mt-1 font-display font-bold text-xl text-ink">{F.items[1].title}</h3>
-                <p className="m-0 mt-1.5 text-[14.5px] text-muted font-medium line-clamp-2">{F.items[1].text}</p>
+                <p className="m-0 mt-1.5 text-[14.5px] text-muted font-medium">{F.items[1].text}</p>
               </div>
               <div className="flex items-center justify-between gap-2 pt-2">
                 <div className="flex items-center -space-x-3">
@@ -97,7 +97,7 @@ export function Features() {
               <div>
                 <span className="font-display font-bold text-[11px] tracking-[.1em] uppercase text-accent">03</span>
                 <h3 className="m-0 mt-1 font-display font-bold text-xl text-ink">{F.items[2].title}</h3>
-                <p className="m-0 mt-1.5 text-[14.5px] text-muted font-medium line-clamp-2">{F.items[2].text}</p>
+                <p className="m-0 mt-1.5 text-[14.5px] text-muted font-medium">{F.items[2].text}</p>
               </div>
               <div className="grid grid-cols-2 gap-2 p-1 rounded-xl border border-line bg-bg/80">
                 {[
@@ -109,7 +109,7 @@ export function Features() {
                     type="button"
                     aria-pressed={variant === opt.id}
                     onClick={() => setVariant(opt.id)}
-                    className="py-2.5 px-2 rounded-lg font-display font-semibold text-[11.5px] border border-transparent bg-transparent text-muted cursor-pointer transition-colors hover:text-ink aria-pressed:border-accent/60 aria-pressed:bg-accent/15 aria-pressed:text-accent truncate"
+                    className="py-2.5 px-2 rounded-lg font-display font-semibold text-[11.5px] border border-transparent bg-transparent text-muted cursor-pointer transition-colors hover:text-ink aria-pressed:border-accent/60 aria-pressed:bg-accent/15 aria-pressed:text-accent wrap-fit leading-tight"
                   >
                     {opt.label}
                   </button>
@@ -124,7 +124,7 @@ export function Features() {
               <div>
                 <span className="font-display font-bold text-[11px] tracking-[.1em] uppercase text-accent">04</span>
                 <h3 className="m-0 mt-1 font-display font-bold text-xl text-ink">{F.items[3].title}</h3>
-                <p className="m-0 mt-1.5 text-[14.5px] text-muted font-medium line-clamp-2">{F.items[3].text}</p>
+                <p className="m-0 mt-1.5 text-[14.5px] text-muted font-medium">{F.items[3].text}</p>
               </div>
               <div className="grid grid-cols-4 max-[480px]:grid-cols-2 gap-2">
                 {F.statusSteps.map((label, idx) => {
@@ -134,14 +134,14 @@ export function Features() {
                       key={label}
                       type="button"
                       onClick={() => setStatusStep(idx)}
-                      className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-[12px] font-display font-semibold cursor-pointer transition-all ${
+                      className={`flex items-center gap-2 max-[380px]:gap-1.5 px-3 max-[380px]:px-2 py-2.5 rounded-xl border text-[12px] font-display font-semibold cursor-pointer transition-all ${
                         done
                           ? "border-teal/60 bg-teal/12 text-ink"
                           : "border-line bg-bg/70 text-muted hover:border-accent/40"
                       }`}
                     >
                       <span className={`size-2 rounded-full shrink-0 ${done ? "bg-teal" : "bg-muted/40"}`}></span>
-                      <span className="truncate">{label}</span>
+                      <span className="wrap-fit min-w-0 leading-tight">{label}</span>
                     </button>
                   );
                 })}
@@ -197,7 +197,7 @@ export function Steps() {
                     <span className={`size-3 rounded-full border transition-colors ${on ? "border-accent bg-accent" : passed ? "border-accent/60 bg-accent/30" : "border-line bg-bg"}`}></span>
                   </div>
                   <h3 className="font-display font-semibold text-[16.5px] leading-tight m-0 text-ink">{s.title}</h3>
-                  <p className="m-0 text-muted text-[14.5px] font-medium line-clamp-2">{s.text}</p>
+                  <p className="m-0 text-muted text-[14.5px] font-medium">{s.text}</p>
                 </button>
               </Reveal>
             );
@@ -269,7 +269,7 @@ export function Cta() {
               <div className="relative">
                 <span className={kicker}>{C.kicker}</span>
                 <h2 className="font-display font-bold text-[clamp(24px,3vw,36px)] leading-[1.08] tracking-[-.025em] my-3 text-balance">{C.title}</h2>
-                <p className="m-0 mb-5 max-w-[32em] text-muted font-medium text-[15px] line-clamp-3">
+                <p className="m-0 mb-5 max-w-[32em] text-muted font-medium text-[15px]">
                   {C.text}
                 </p>
                 <a className={btnAccent} href={TELEGRAM} target="_blank" rel="noopener noreferrer">{C.telegram} →</a>
@@ -335,7 +335,7 @@ export function Footer() {
         <div className="grid grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] gap-x-[clamp(24px,4vw,64px)] gap-y-10 max-[960px]:grid-cols-3 max-[560px]:grid-cols-2">
           <div className="flex flex-col items-start gap-4 max-[960px]:col-span-3 max-[560px]:col-span-2">
             <Logo label={t.logoTop} href={page ? PATHS[lang] : "#top"} />
-            <p className="m-0 max-w-[26em] text-[14.5px] text-muted font-medium line-clamp-2">{F.tagline}</p>
+            <p className="m-0 max-w-[26em] text-[14.5px] text-muted font-medium">{F.tagline}</p>
             <div className="flex flex-col gap-1.5 text-[14.5px] font-semibold">
               {COMPANY.phone && <a href={"tel:" + COMPANY.phone.replace(/[^\d+]/g, "")} className={footLink}><FootIcon><path d="M6 3h3l2 5-2.5 1.5a11 11 0 006 6L16 13l5 2v3a2 2 0 01-2 2A16 16 0 014 5a2 2 0 012-2z" /></FootIcon>{COMPANY.phone}</a>}
               <a href={TELEGRAM} target="_blank" rel="noopener noreferrer" className={footLink}><FootIcon><path d="M22 3L2 11l7 2.5M22 3l-4 18-6.5-7.5M22 3L9 13.5M9 13.5V20l3.5-4" /></FootIcon>Telegram</a>

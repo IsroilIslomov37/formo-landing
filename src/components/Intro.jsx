@@ -1,76 +1,48 @@
-import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect } from "react";
 import { useLang } from "../i18n.jsx";
 
-const LOAD_MS = 320;
+// Intro index.html'da statik turadi (JS yuklanmasdan chiqadi), bu yerda faqat ketishini boshqaramiz.
+// Animatsiyalar faqat transform/opacity — sahifa hydrate bo'layotganda ham GPU'da tekis yuradi.
+const MIN_MS = 1000;
+const OUT_MS = 600;
 
-// Sayt ochilganda: belgi chiziladi, harflar chiqadi, keyin parda tepaga ko'tariladi.
 export default function Intro({ onDone }) {
   const { t } = useLang();
-  const [pct, setPct] = useState(0);
-  const [leaving, setLeaving] = useState(false);
-  const [gone, setGone] = useState(false);
 
   useEffect(() => {
+    const el = document.getElementById("intro");
+    if (!el) { onDone(); return; }
     history.scrollRestoration = "manual";
     scrollTo(0, 0);
-    document.documentElement.style.overflow = "hidden";
 
-    const start = performance.now();
-    let raf = 0;
-    const tick = (t) => {
-      const p = Math.min(1, (t - start) / LOAD_MS);
-      setPct(Math.round(p * 100));
-      if (p < 1) raf = requestAnimationFrame(tick);
-      else setLeaving(true);
+    const skip = el.querySelector("button");
+    if (skip) { skip.textContent = t.skip; skip.tabIndex = 0; }
+
+    let left = false;
+    const timers = [];
+    const leave = () => {
+      if (left) return;
+      left = true;
+      el.classList.add("out");
+      // kontent parda ko'tarila boshlagach kiradi
+      timers.push(setTimeout(onDone, 160));
+      timers.push(setTimeout(() => el.remove(), OUT_MS + 60));
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, []);
 
-  useEffect(() => {
-    if (!leaving) return;
-    // sayt kontenti parda hali ketayotganda kira boshlaydi
-    const a = setTimeout(() => {
-      document.documentElement.style.overflow = "";
-      onDone();
-    }, 180);
-    const b = setTimeout(() => setGone(true), 520);
-    return () => { clearTimeout(a); clearTimeout(b); };
-  }, [leaving, onDone]);
+    // hydrate'dan keyingi og'ir kadrlar o'tib ketsin, keyin parda ko'tariladi
+    const wait = Math.max(0, MIN_MS - performance.now());
+    let raf = 0;
+    timers.push(setTimeout(() => {
+      raf = requestAnimationFrame(() => { raf = requestAnimationFrame(leave); });
+    }, wait));
+    skip?.addEventListener("click", leave);
 
-  if (gone) return null;
+    return () => {
+      timers.forEach(clearTimeout);
+      cancelAnimationFrame(raf);
+      skip?.removeEventListener("click", leave);
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // body'ga portal: ostidagi #root intro paytida yashirin turadi (html.intro)
-  return createPortal(
-    <div
-      data-intro
-      className={`fixed inset-0 z-[100] grid place-items-center bg-bg border-b-2 border-accent transition-transform duration-[420ms] ease-[cubic-bezier(.76,0,.24,1)] ${leaving ? "-translate-y-full" : ""}`}
-      aria-hidden={leaving || undefined}
-    >
-      <div className="flex flex-col items-center gap-8">
-        <svg className="w-[clamp(110px,18vw,170px)] h-auto overflow-visible" viewBox="0 0 345 332" aria-hidden="true">
-          <path className="intro-draw" style={{ "--c": "#F3F4F8", stroke: "#F3F4F8" }} d="M70,0 L310,0 L242,70 L70,70 L70,120 L250,120 L180,192 L70,192 L70,260 L0,332 L0,70 Z" />
-          <path className="intro-draw" style={{ "--c": "#D9A04A", stroke: "#D9A04A", animationDelay: ".16s, .42s" }} d="M310,0 L345,0 L277,70 L242,70 Z" />
-        </svg>
-        <div className="flex overflow-hidden font-display font-semibold text-[clamp(26px,5vw,44px)] leading-tight tracking-[.32em] -mr-[.32em]" aria-label="Formo">
-          {"FORMO".split("").map((ch, i) => (
-            <span key={i} className="intro-letter" style={{ "--i": i }}>{ch}</span>
-          ))}
-        </div>
-      </div>
-
-      <div className="absolute left-[max(16px,4vw)] bottom-[max(20px,4vh)] font-kit font-bold text-[clamp(40px,8vw,96px)] leading-none text-ink/90 tabular-nums">
-        {String(pct).padStart(2, "0")}<span className="text-accent">%</span>
-      </div>
-      <div className="absolute left-0 bottom-0 h-[3px] bg-accent" style={{ width: pct + "%" }}></div>
-      <button
-        type="button" onClick={() => setLeaving(true)}
-        className="absolute right-[max(16px,4vw)] bottom-[max(24px,4vh)] text-sm font-semibold text-muted hover:text-ink cursor-pointer bg-transparent border-0"
-      >
-        {t.skip}
-      </button>
-    </div>,
-    document.body
-  );
+  return null;
 }
