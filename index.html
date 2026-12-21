@@ -3,7 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>html{background:#070B1E}</style>
+<style>html{background:#070B1E}
+/* Intro: JS yuklanmasdan oldin chiqadi, faqat transform/opacity (GPU) bilan animatsiya */
+/* .out holatida (parda ketayotganda) html.intro olib tashlansa ham ko'rinib turadi */
+html:not(.intro) #intro:not(.out){display:none}
+#intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#070B1E;border-bottom:2px solid #F2A33A;will-change:transform;transition:transform .6s cubic-bezier(.76,0,.24,1)}
+html.intro #root{opacity:0}
+#intro.out{transform:translate3d(0,-100%,0)}
+#intro .ib{display:flex;flex-direction:column;align-items:center;gap:32px}
+/* SVG ichidagi <path> transformi GPU'da yurmaydi (JS yuklanayotganda qotadi), shuning uchun har bo'lak alohida <svg> */
+#intro .il{position:relative;width:clamp(110px,18vw,170px)}
+#intro svg{display:block;width:100%;height:auto;overflow:visible;will-change:transform,opacity}
+#intro .is{position:absolute;inset:0}
+#intro .iw span{will-change:transform}
+#intro .im{transform-origin:50% 60%;animation:iMark .5s cubic-bezier(.2,.9,.2,1) both}
+#intro .is{animation:iSliver .45s cubic-bezier(.2,.9,.2,1) .22s both}
+#intro .iw{display:flex;overflow:hidden;font:600 clamp(26px,5vw,44px)/1.25 "Unbounded Variable","Arial Black",system-ui,sans-serif;letter-spacing:.32em;margin-right:-.32em;color:#F3F4F8}
+#intro .iw span{display:block;animation:iRise .45s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(.3s + var(--i)*.05s)}
+#intro .ibar{position:absolute;left:0;bottom:0;width:100%;height:3px;background:#F2A33A;transform-origin:0 50%;transform:scaleX(0);animation:iBar 1s cubic-bezier(.3,.6,.2,1) forwards}
+#intro.out .ibar{animation:none;transform:scaleX(1);transition:transform .2s ease-out}
+#intro button{position:absolute;right:max(16px,4vw);bottom:max(24px,4vh);font:600 14px system-ui,sans-serif;color:#8E97B8;background:none;border:0;cursor:pointer}
+#intro button:hover{color:#F3F4F8}
+@keyframes iMark{from{opacity:0;transform:translate3d(0,14px,0) scale(.86)}}
+@keyframes iSliver{from{opacity:0;transform:translate3d(28px,-28px,0)}}
+@keyframes iRise{from{transform:translate3d(0,110%,0)}}
+@keyframes iBar{to{transform:scaleX(.9)}}
+</style>
 <script>
 // Intro har safar sayt ochilganda ko'rsatiladi.
 // Qidiruv botlari, Lighthouse va "harakatni kamaytirish" yoqilganda o'tkazib yuboriladi (kontent bir xil).
@@ -48,6 +73,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
+<link rel="preload" href="/node_modules/@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -55,16 +81,23 @@
 <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
 </head>
 <body>
+<div id="intro" aria-hidden="true">
+  <div class="ib">
+    <div class="il">
+      <svg class="im" viewBox="0 0 345 332"><path fill="#F3F4F8" d="M70,0 L310,0 L242,70 L70,70 L70,120 L250,120 L180,192 L70,192 L70,260 L0,332 L0,70 Z"/></svg>
+      <svg class="is" viewBox="0 0 345 332"><path fill="#D9A04A" d="M310,0 L345,0 L277,70 L242,70 Z"/></svg>
+    </div>
+    <div class="iw"><span style="--i:0">F</span><span style="--i:1">O</span><span style="--i:2">R</span><span style="--i:3">M</span><span style="--i:4">O</span></div>
+  </div>
+  <div class="ibar"></div>
+  <button type="button" tabindex="-1"></button>
+</div>
 <div id="root"></div>
 <noscript>
 <style>
 [class*="opacity-0"] { opacity: 1 !important; }
 [class*="translate-y-"]:not(a) { translate: none !important; }
 [class*="invisible"] { visibility: visible !important; opacity: 1 !important; }
-#jarayon { height: auto !important; }
-#jarayon > div { position: static !important; height: auto !important; }
-#jarayon [data-cap] { grid-area: auto !important; margin-bottom: 2rem; }
-#jarayon .tape { display: none; }
 </style>
 </noscript>
 <script type="module" src="/src/main.jsx"></script>

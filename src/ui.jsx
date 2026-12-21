@@ -13,20 +13,6 @@ export const btnAccent = `${btn} border-gold-hi/40 text-[#070B1E] bg-gradient-to
 export const btnOutline = `${btn} border-accent/70 text-accent bg-accent/5 hover:bg-accent/12`;
 export const btnQuiet = `${btn} border-line text-ink bg-surface/80 hover:border-[rgb(150_165_255/.35)] hover:bg-surface`;
 
-// To'r ustunlari soni: oxirgi qatorda bitta element yolg'iz qolmasin.
-export function cols(n, max) {
-  let best = max;
-  let gap = Infinity;
-  for (const c of [max, max + 1, max - 1]) {
-    if (c < 2) continue;
-    const g = c - (n % c || c);
-    if (g < gap) { best = c; gap = g; }
-  }
-  return Math.min(best, n);
-}
-
-// cols() ni har bir ekran chegarasi uchun CSS o'zgaruvchilariga aylantiradi (--c<max>)
-export const colVars = (n, ...maxes) => Object.fromEntries(maxes.map((m) => [`--c${m}`, cols(n, m)]));
 
 export function SecHead({ kicker: k, title, children, right }) {
   return (
@@ -34,7 +20,7 @@ export function SecHead({ kicker: k, title, children, right }) {
       <div className="flex flex-col gap-3 max-w-[44rem] min-w-0">
         <span className={kicker}>{k}</span>
         <h2 className="font-display font-bold text-[clamp(26px,3.6vw,46px)] leading-[1.06] tracking-[-.03em] m-0 text-balance">{title}</h2>
-        {children && <p className="m-0 text-muted font-medium text-[15.5px] max-w-[38em] line-clamp-2 max-[640px]:line-clamp-3">{children}</p>}
+        {children && <p className="m-0 text-muted font-medium text-[15.5px] max-w-[38em]">{children}</p>}
       </div>
       {right}
     </Reveal>

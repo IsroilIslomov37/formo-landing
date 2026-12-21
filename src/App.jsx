@@ -3,7 +3,6 @@ import Intro from "./components/Intro.jsx";
 import Header from "./components/Header.jsx";
 import Hero from "./components/Hero.jsx";
 import Marquee from "./components/Marquee.jsx";
-import Story from "./components/Story.jsx";
 import Kit from "./components/Kit.jsx";
 import Catalog from "./components/Catalog.jsx";
 import InfoPage from "./components/InfoPage.jsx";
@@ -72,11 +71,10 @@ function Landing() {
       <main id="top" tabIndex={-1} className="outline-none">
         <Hero ready={ready} />
         <Marquee />
-        <Story />
+        <Kit />
         <Features />
         <Steps />
         <Catalog />
-        <Kit />
         <Cta />
       </main>
       <Footer />

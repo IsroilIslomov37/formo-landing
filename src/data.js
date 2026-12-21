@@ -23,11 +23,7 @@ export const FOOTER_COLS = [
 // Backenddagi FRONTEND_URL (CORS) ro'yxatida shu sayt domeni bo'lishi kerak. Dev'da vite proxy (vite.config.js) ishlatiladi.
 export const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "/api" : "https://api.formo.uz/api")).replace(/\/+$/, "");
 
-// Hikoya bosqichlarining boshlanish sekundi (nomlari i18n.jsx da)
-export const CHAPTERS = [0, 10, 20, 32, 44, 54, 66];
-export const TOTAL = 82;
-
-export const NAV_HREFS = ["#jarayon", "#konstruktor", "#qanday", "#formalar"];
+export const NAV_HREFS = ["#konstruktor", "#qanday", "#formalar"];
 
 // Hero slayderidagi asosiy formalar (rangli nuqtalar bilan almashadi)
 export const HERO_DOTS = [

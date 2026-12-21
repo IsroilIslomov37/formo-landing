@@ -66,22 +66,6 @@
 @keyframes fan { from { transform: var(--from); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .hero-on .kit-fan { animation: none; } }
 
-/* Hikoya SVG ichidagi klasslar */
-.svg-h { font-family: var(--font-display); font-weight: 700; }
-.svg-b { font-family: var(--font-body); font-weight: 600; }
-.kit-type { font-family: var(--font-kit); font-weight: 700; fill: #0E1A3F; stroke: #F2A33A; stroke-width: 1.2; stroke-dasharray: 3 2.6; }
-.o { stroke: #0A0F26; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
-
-/* Santimetr lentasi: ikkita takrorlanuvchi gradient */
-.tape {
-  color: rgb(150 165 255 / .32);
-  background-image:
-    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 10px),
-    repeating-linear-gradient(90deg, currentColor 0 1.5px, transparent 1.5px 50px);
-  background-size: 100% 8px, 100% 15px;
-  background-repeat: no-repeat;
-}
-
 /* Hero futbolkasi sichqoncha ostida ko'tariladi */
 .jersey-hover { transition: transform .35s cubic-bezier(.2, 1.4, .4, 1); transform-origin: 50% 62%; }
 .jersey-hover:hover { transform: translateY(-10px) scale(1.03); }
@@ -90,14 +74,6 @@
 .kit-pop { transform-box: fill-box; transform-origin: center; animation: pop .35s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes pop { from { transform: scale(.8); } }
 @media (prefers-reduced-motion: reduce) { .kit-pop { animation: none; } }
-
-/* Intro: belgi chiziladi, keyin to'ladi */
-.intro-draw { fill: transparent; stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 1400; stroke-dashoffset: 1400;
-  animation: introDraw 0.28s cubic-bezier(.6, 0, .2, 1) .04s forwards, introFill .16s ease .26s forwards; }
-@keyframes introDraw { to { stroke-dashoffset: 0; } }
-@keyframes introFill { to { fill: var(--c); } }
-.intro-letter { display: block; transform: translateY(110%); animation: introRise .22s cubic-bezier(.2, .9, .2, 1) forwards; animation-delay: calc(.15s + var(--i) * .025s); }
-@keyframes introRise { to { transform: none; } }
 
 /* Maxsus kursor yoqilganda */
 html.has-cursor, html.has-cursor * { cursor: none !important; }
@@ -116,14 +92,14 @@ html.has-cursor input, html.has-cursor textarea { cursor: text !important; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } }
 @keyframes kitSlide { from { opacity: 0; transform: translateX(14px) scale(.98); } }
 
+/* Matn kesilmasin: tor ekranda keyingi qatorga o'tadi */
+@utility wrap-fit { white-space: normal; overflow: hidden; text-overflow: ellipsis; text-wrap: balance; }
+
 /* Slayder scrollbar yashirish */
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
 /* Intro ko'rsatilayotganda sahifa yashirin turadi */
 html.intro { overflow: hidden; }
-html.intro #root { opacity: 0; }
 
-/* Ekrandan tashqaridagi og'ir bo'limlar birinchi yuklanishda hisoblanmaydi */
-#jarayon { content-visibility: auto; contain-intrinsic-size: auto 700px; }
 #afzalliklar, #qanday, #konstruktor, #buyurtma { content-visibility: auto; contain-intrinsic-size: auto 700px; }
