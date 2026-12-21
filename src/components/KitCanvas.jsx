@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { FONTS, FONTS_CSS, FONT_SAMPLE, H, N, W, cutout, fontCss, layerCache, paint, prepare, ready, sharpen, garmentBox } from "../kit360/render.js";
+import { FONTS, FONTS_CSS, FONT_SAMPLE, H, N, W, cutout, fontCss, layerCache, paint, prepare, ready, sharpen, garmentBox, hasBox, measureBox } from "../kit360/render.js";
 import { CROP } from "../kit360/measure.js";
 
 // Haqiqiy forma surati (Formo'dagi 360° kadrlar) + ism va raqam mato ustiga bosiladi. Fon shaffof.
@@ -50,6 +50,8 @@ function image(id, i, v, onLoad) {
     im = new Image();
     im.decoding = "async";
     im.src = kitSrc(id, i, v);
+    // oldindan (asosiy oqimdan tashqarida) ochiladi — birinchi chizishda sinxron dekodlash bo'lmaydi
+    im.decode?.().catch(() => {});
     images.set(key, im);
   }
   if (!ready(im) && onLoad) im.addEventListener("load", onLoad, { once: true });
@@ -61,6 +63,40 @@ const hiImage = (id, i, v, onLoad) => (HI[v] ? image(id, i, HI[v], onLoad) : nul
 
 // old tomon kadri (fit rejimida chegara uchun); yuklanmagan bo'lsa null
 const frontOf = (id, v) => images.get(`${id}/${v}0`) ?? null;
+
+// Jamoaning old va orqa kadrlari (yuqori sifatlisi bilan) yuklanganmi — avtoslayder tayyor bo'lmagan formaga o'tmaydi
+export const kitReady = (team, v = "f") => [0, 4].every((i) => ready(image(team.id, i, v)) && (!HI[v] || image(team.id, i, HI[v]).complete));
+
+// Og'ir chizishlar navbatda, har biri alohida kadrda bajariladi — bir nechta kanvas birga sahifani qotirmaydi.
+// Har kanvas uchun faqat eng so'nggi topshiriq saqlanadi.
+const jobs = new Map();
+let pumping = false;
+let painted = false;
+const settledWaiters = [];
+function schedule(canvas, job) {
+  jobs.set(canvas, job);
+  if (pumping) return;
+  pumping = true;
+  requestAnimationFrame(() => setTimeout(pump, 0));
+}
+function pump() {
+  const next = jobs.entries().next().value;
+  if (!next) {
+    pumping = false;
+    if (painted) settledWaiters.splice(0).forEach((f) => f());
+    return;
+  }
+  jobs.delete(next[0]);
+  next[1]();
+  painted = true;
+  requestAnimationFrame(() => setTimeout(pump, 0));
+}
+
+// Birinchi formalar chizib bo'lingach bajariladi (intro shundan keyin ko'tariladi)
+export const kitsSettled = () => new Promise((resolve) => {
+  if (painted && !pumping) resolve();
+  else settledWaiters.push(resolve);
+});
 
 // fit rejimidagi oraliq kanvas (bitta, hamma uchun umumiy — chizish sinxron)
 let offCanvas = null;
@@ -98,14 +134,20 @@ export default function KitCanvas({ team, variant = "f", frame = 0, name = "", n
 
   // Bufer ekrandagi haqiqiy o'lchamga teng: brauzer tayyor kanvasni ikkinchi marta cho'zib xiralashtirmaydi
   const [cssW, setCssW] = useState(0);
+  // ekrandan uzoqdagi kanvas chizilmaydi va suratlarini yuklamaydi (masalan, hero avtoslayderi jamoani almashtirganda)
+  const [near, setNear] = useState(false);
   useEffect(() => {
     const canvas = ref.current;
     const ro = new ResizeObserver(([e]) => setCssW(Math.round(e.contentRect.width)));
     ro.observe(canvas);
-    return () => ro.disconnect();
+    if (typeof IntersectionObserver === "undefined") { setNear(true); return () => ro.disconnect(); }
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: "300px 0px" });
+    io.observe(canvas);
+    return () => { ro.disconnect(); io.disconnect(); };
   }, []);
 
   useEffect(() => {
+    if (!near) return;
     const canvas = ref.current;
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     const w = Math.round((cssW || W * scale) * dpr);
@@ -120,43 +162,25 @@ export default function KitCanvas({ team, variant = "f", frame = 0, name = "", n
     const key = renderKey({ team, variant, frame, name, number, shortsNumber, font, w, fit });
     if (cachedRender(key, canvas)) return;
     if (!ready(img)) return;
-    // yuqori sifatli kadr bo'lsa, o'tkirlashtirish shu kadrga nisbatan hisoblanadi
-    const hiK = hi && ready(hi) ? hi.naturalWidth / img.naturalWidth : 1;
-    const look = {
-      name, number, shortsNumber, team,
-      style: { font, scale: 1, nameColor: team.ink, numberColor: team.ink },
-    };
-    // asl suratlar o'zi yumshoq (maket) — doim SHARP_BASE o'tkirlashtiriladi, kadr cho'zilgan bo'lsa yana ko'proq
-    const sharpness = (k) => Math.min(SHARP_MAX, SHARP_BASE + Math.max(0, (k / hiK - 1) * 0.6));
-
-    if (!fit) {
-      paint(canvas, img, frame, look, ready(back) ? back : null, hi);
-      sharpen(canvas, sharpness(w / CROP.w));
-      cutout(canvas, img, hi);
-      if (ready(img) && (!hi || ready(hi) || hi.complete)) rememberRender(key, canvas);
-      return;
+    // fit: chegara h-kadr alfasidan olinadi — u yuklanguncha kutiladi (aks holda sekin matte hisoblanadi)
+    if (fit && hi && !hi.complete) return;
+    if (fit) {
+      // chegaralar hali o'lchanmagan bo'lsa — fonda o'lchanadi, keyin qayta chiziladi
+      const pending = [[img, hi], [back, hiImage(team.id, 4, variant)], [frontOf(team.id, variant), hiImage(team.id, 0, variant)]]
+        .filter(([im, h]) => im && ready(im) && h && ready(h) && !hasBox(h));
+      if (pending.length) {
+        let alive = true;
+        Promise.all(pending.map(([im, h]) => measureBox(im, h))).then(() => { if (alive) repaint(); });
+        return () => { alive = false; };
+      }
     }
+    schedule(canvas, () => draw(canvas, { img, back, hi, key, team, variant, frame, name, number, shortsNumber, font, w, fit }));
+  }, [team, variant, frame, name, number, shortsNumber, font, scale, fit, tick, cssW, near]);
 
-    // fit: forma (old va orqa tomonlar chegarasi birlashmasi — aylantirganda o'lchami sakramaydi) qutiga to'liq sig'adi.
-    // Kadr shunday masshtabda chiziladiki, forma qismi ko'rinadigan kanvasga 1:1 ko'chadi — ortiqcha cho'zish yo'q.
-    const box = [img, ready(back) ? back : null, frontOf(team.id, variant)].filter((im) => im && ready(im)).map(garmentBox)
-      .reduce((a, b) => ({ x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), r: Math.max(a.r, b.x + b.w), b: Math.max(a.b, b.y + b.h) }),
-        { x: Infinity, y: Infinity, r: 0, b: 0 });
-    const bw = box.r - box.x, bh = box.b - box.y;
-    const k = Math.min((canvas.width * 0.94) / bw, (canvas.height * 0.96) / bh);
-    const off = offscreen();
-    off.width = Math.round(CROP.w * k);
-    off.height = Math.round(CROP.h * k);
-    paint(off, img, frame, look, ready(back) ? back : null, hi);
-    const sx = (box.x - CROP.x) * k, sy = (box.y - CROP.y) * k;
-    sharpen(off, sharpness(k), { x: sx - 2, y: sy - 2, w: bw * k + 4, h: bh * k + 4 });
-    cutout(off, img, hi);
-    const ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(off, sx, sy, bw * k, bh * k,
-      (canvas.width - bw * k) / 2, (canvas.height - bh * k) / 2, bw * k, bh * k);
-    if (ready(img) && (!hi || ready(hi) || hi.complete)) rememberRender(key, canvas);
-  }, [team, variant, frame, name, number, shortsNumber, font, scale, fit, tick, cssW]);
+  useEffect(() => {
+    const canvas = ref.current;
+    return () => jobs.delete(canvas);
+  }, []);
 
   return (
     <canvas
@@ -164,6 +188,46 @@ export default function KitCanvas({ team, variant = "f", frame = 0, name = "", n
       className={`block w-full h-auto aspect-[3/4] ${className}`}
     />
   );
+}
+
+function draw(canvas, { img, back, hi, key, team, variant, frame, name, number, shortsNumber, font, w, fit }) {
+  // yuqori sifatli kadr bo'lsa, o'tkirlashtirish shu kadrga nisbatan hisoblanadi
+  const hiK = hi && ready(hi) ? hi.naturalWidth / img.naturalWidth : 1;
+  const look = {
+    name, number, shortsNumber, team,
+    style: { font, scale: 1, nameColor: team.ink, numberColor: team.ink },
+  };
+  // asl suratlar o'zi yumshoq (maket) — doim SHARP_BASE o'tkirlashtiriladi, kadr cho'zilgan bo'lsa yana ko'proq
+  const sharpness = (k) => Math.min(SHARP_MAX, SHARP_BASE + Math.max(0, (k / hiK - 1) * 0.6));
+
+  if (!fit) {
+    paint(canvas, img, frame, look, ready(back) ? back : null, hi);
+    sharpen(canvas, sharpness(w / CROP.w));
+    cutout(canvas, img, hi);
+    if (ready(img) && (!hi || ready(hi) || hi.complete)) rememberRender(key, canvas);
+    return;
+  }
+
+  // fit: forma (old va orqa tomonlar chegarasi birlashmasi — aylantirganda o'lchami sakramaydi) qutiga to'liq sig'adi.
+  // Kadr shunday masshtabda chiziladiki, forma qismi ko'rinadigan kanvasga 1:1 ko'chadi — ortiqcha cho'zish yo'q.
+  const box = [[img, hi], [back, hiImage(team.id, 4, variant)], [frontOf(team.id, variant), hiImage(team.id, 0, variant)]]
+    .filter(([im, h]) => im && ready(im) && (!h || h.complete)).map(([im, h]) => garmentBox(im, h))
+    .reduce((a, b) => ({ x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), r: Math.max(a.r, b.x + b.w), b: Math.max(a.b, b.y + b.h) }),
+      { x: Infinity, y: Infinity, r: 0, b: 0 });
+  const bw = box.r - box.x, bh = box.b - box.y;
+  const k = Math.min((canvas.width * 0.94) / bw, (canvas.height * 0.96) / bh);
+  const off = offscreen();
+  off.width = Math.round(CROP.w * k);
+  off.height = Math.round(CROP.h * k);
+  paint(off, img, frame, look, ready(back) ? back : null, hi);
+  const sx = (box.x - CROP.x) * k, sy = (box.y - CROP.y) * k;
+  sharpen(off, sharpness(k), { x: sx - 2, y: sy - 2, w: bw * k + 4, h: bh * k + 4 });
+  cutout(off, img, hi);
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(off, sx, sy, bw * k, bh * k,
+    (canvas.width - bw * k) / 2, (canvas.height - bh * k) / 2, bw * k, bh * k);
+  if (ready(img) && (!hi || ready(hi) || hi.complete)) rememberRender(key, canvas);
 }
 
 function waitReady(im) {
@@ -187,10 +251,11 @@ export function warmKit(team, v = "f") {
   const back = image(team.id, 4, v);
   hiImage(team.id, 0, v);
   hiImage(team.id, 4, v);
-  Promise.all([waitReady(front), waitReady(back)]).then(() => idle(() => {
-    if (ready(front)) prepare(0, front, ready(back) ? back : null);
-    if (ready(back)) prepare(4, back, back);
-  }));
+  // ikki alohida bo'sh vaqtda — bitta uzun vazifa bo'lib qotirmasin
+  Promise.all([waitReady(front), waitReady(back)]).then(() => {
+    idle(() => { if (ready(front)) prepare(0, front, ready(back) ? back : null); });
+    idle(() => { if (ready(back)) prepare(4, back, back); });
+  });
 }
 
 // Jamoaning barcha burchaklari oldindan yuklanadi va yozuv joyi bo'sh vaqtda o'lchanadi — aylantirganda qotmaydi

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Tilt from "./Tilt.jsx";
-import KitCanvas, { kitSrc, preloadTeam, warmKit } from "./KitCanvas.jsx";
+import KitCanvas, { kitReady, kitSrc, preloadTeam, warmKit } from "./KitCanvas.jsx";
 import Reveal from "./Reveal.jsx";
 import { useLang } from "../i18n.jsx";
 import { CATALOG } from "../catalog.js";
@@ -72,8 +72,13 @@ export default function Hero({ ready }) {
 
   function handleSlide(nextId) {
     selectTeam(nextId);
-    const btn = thumbSliderRef.current?.querySelector(`[data-team="${nextId}"]`);
-    btn?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    // faqat slayder gorizontal suriladi — scrollIntoView butun sahifani ham surib yuborardi (avtoslayder har soniyada)
+    const box = thumbSliderRef.current;
+    const btn = box?.querySelector(`[data-team="${nextId}"]`);
+    if (btn) {
+      const b = btn.getBoundingClientRect(), c = box.getBoundingClientRect();
+      box.scrollTo({ left: box.scrollLeft + b.left - c.left - (c.width - b.width) / 2, behavior: "smooth" });
+    }
   }
 
   function stepSlider(dir) {
@@ -115,7 +120,8 @@ export default function Hero({ ready }) {
         { duration: 180, easing: "cubic-bezier(.2,.8,.2,1)" },
       );
     }
-    const timer = window.setInterval(() => stepSlider(1), AUTOPLAY_MS);
+    // keyingi forma yuklanmagan bo'lsa kutamiz — bo'sh yoki yarim chizilgan kadr ko'rinmaydi
+    const timer = window.setInterval(() => { if (!next || kitReady(next.team, variant)) stepSlider(1); }, AUTOPLAY_MS);
     return () => window.clearInterval(timer);
   }, [ready, inView, hiddenPause, spinMode, fontOpen, team.id, variant]);
 
