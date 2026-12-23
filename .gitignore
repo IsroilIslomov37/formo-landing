@@ -5,3 +5,5 @@ dist-ssr
 .vite
 scripts/__pycache__/
 __pycache__/
+
+admin sanoq/
