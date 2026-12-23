@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import KitCanvas, { kitSrc, preloadTeam } from "./KitCanvas.jsx";
+import OrderDialog from "./OrderDialog.jsx";
 import Reveal from "./Reveal.jsx";
 import { useLang } from "../i18n.jsx";
 import { FONTS, N } from "../kit360/render.js";
-import { CATALOG } from "../catalog.js";
-import { PRESETS, SIZE_GUIDE, TELEGRAM } from "../data.js";
+import { CATALOG, formatPrice } from "../catalog.js";
+import { PRESETS, SIZE_GUIDE } from "../data.js";
 import { useKit } from "../kitState.jsx";
+import { useLiveSizes } from "../liveStock.js";
 import { wrap, section, btnAccent, SecHead, glassCard } from "../ui.jsx";
 
 const pressed = "aria-pressed:text-accent aria-pressed:border-accent aria-pressed:bg-accent/12";
@@ -67,7 +69,7 @@ export default function Kit() {
 
   const [tab, setTab] = useState("team");
   const [frame, setFrame] = useState(4);
-  const [note, setNote] = useState("");
+  const [ordering, setOrdering] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
   const drag = useRef(null);
   const sectionRef = useRef(null);
@@ -91,14 +93,16 @@ export default function Kit() {
   const teamName = (e) => K.teams[e.team.id] ?? e.club.name;
   const shownName = name.trim().replace(/\s+/g, " ");
   const shownNumber = number;
-  const sizeRow = kit.sizes.find((s) => s.size === size && s.available) ?? kit.sizes.find((s) => s.available);
+  // o'lchamlar Formo bazasidan jonli (tugagani darhol "tugagan"), ochilmasa — build paytidagi catalog.json
+  const sizes = useLiveSizes(entry.club.id, kit.id, kit.sizes);
+  const soldOut = !sizes.some((s) => s.available);
+  const sizeRow = sizes.find((s) => s.size === size && s.available) ?? sizes.find((s) => s.available);
   const discountPct = quantity >= 10 ? 15 : quantity >= 5 ? 10 : 0;
   const back = BACK.has(frame);
   const turn = (d) => setFrame((f) => (f + d + N) % N);
 
   function chooseTeam(id) {
     selectTeam(id);
-    setNote("");
   }
 
   function applyPreset(p, i) {
@@ -127,28 +131,13 @@ export default function Kit() {
   };
   const onUp = () => { drag.current = null; };
 
-  async function submit(e) {
-    e.preventDefault();
-    const text = K.message({
-      team: teamName(entry),
-      kit: `${K.variants[kit.variant]} · ID ${kit.id}`,
-      name: shownName,
-      number: shownNumber,
-      font: K.fonts[fontId],
-      size: sizeRow?.size ?? size,
-      qty: quantity,
-      shorts: shortsNumber ? K.yes : K.no,
-    });
+  // narx serverdagi kabi: o'lcham narxi + ism/raqam bosmasi (yakuniy summani backend hisoblaydi)
+  const printed = Boolean(shownName || shownNumber);
+  const unitPrice = (sizeRow?.price ?? kit.price) + (printed ? kit.print ?? 0 : 0);
 
-    let copied = false;
-    try {
-      await navigator.clipboard.writeText(text);
-      copied = true;
-    } catch {
-      // clipboard yopiq bo'lsa, matnni foydalanuvchi o'zi yozadi
-    }
-    setNote(copied ? K.copied : K.manual);
-    window.open(TELEGRAM, "_blank", "noopener");
+  function submit(e) {
+    e.preventDefault();
+    setOrdering(true);
   }
 
   return (
@@ -210,6 +199,19 @@ export default function Kit() {
             <div key={tab} id="kit-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="flex flex-col gap-5 min-h-[250px] animate-[fadeUp_.3s_ease]">
               {tab === "team" && (
                 <>
+                  {/* pastki qism qo'lda tanlanadi: shortik yoki shalvar (jamoada bo'lmasa — o'chiq) */}
+                  <Field label={K.variantLabel}>
+                    <div className="grid grid-cols-2 gap-2" role="group" aria-label={K.variantLabel}>
+                      {["f", "l"].map((v) => {
+                        const off = !entry.kits.some((x) => x.variant === v);
+                        return (
+                          <button key={v} type="button" className={`${optBtn} px-3 wrap-fit leading-tight!`} aria-pressed={kit.variant === v}
+                            disabled={off} title={off ? K.noLong : undefined}
+                            onClick={() => { setVariant(v); setFrame(0); }}>{K.variants[v]}</button>
+                        );
+                      })}
+                    </div>
+                  </Field>
                   {["national", "club"].map((kind) => {
                     const teams = CATALOG.filter((c) => c.team.kind === kind);
                     return (
@@ -219,7 +221,7 @@ export default function Kit() {
                         {teams.map((c) => (
                           <button key={c.team.id} type="button" className={teamBtn} aria-pressed={c.team.id === teamId} onClick={() => chooseTeam(c.team.id)}>
                             <span className="relative block w-full aspect-square overflow-hidden rounded-xl bg-[radial-gradient(75%_75%_at_50%_45%,#1B2A6E_0%,#0E1640_100%)]">
-                              <img src={kitSrc(c.team.id, 0, "h")} alt={teamName(c)} width="1800" height="2400" loading="lazy" decoding="async"
+                              <img src={kitSrc(c.team.id, 0, "t")} alt="" width="600" height="800" loading="lazy" decoding="async"
                                 className="absolute max-w-none w-[150%] left-[-25%] top-[-30%]" />
                             </span>
                             <span className="w-full wrap-fit text-center text-[11px] max-[480px]:text-[10.5px] font-semibold leading-tight text-muted group-aria-pressed:text-accent">{teamName(c)}</span>
@@ -229,16 +231,6 @@ export default function Kit() {
                     </Field>
                     );
                   })}
-                  {entry.kits.length > 1 && (
-                    <Field label={K.variantLabel}>
-                      <div className="grid grid-cols-2 gap-2" role="group" aria-label={K.variantLabel}>
-                        {entry.kits.map((k) => (
-                          <button key={k.variant} type="button" className={`${optBtn} px-3 wrap-fit leading-tight!`} aria-pressed={k.variant === kit.variant}
-                            onClick={() => { setVariant(k.variant); setFrame(0); }}>{K.variants[k.variant]}</button>
-                        ))}
-                      </div>
-                    </Field>
-                  )}
                 </>
               )}
 
@@ -297,9 +289,12 @@ export default function Kit() {
                     }
                   >
                     <div className="grid grid-cols-6 gap-2 max-[480px]:grid-cols-3" role="group" aria-label={K.sizeAria}>
-                      {kit.sizes.map((s) => (
-                        <button key={s.size} type="button" className={`${optBtn} text-sm`} disabled={!s.available}
-                          aria-pressed={s.size === sizeRow?.size} onClick={() => setSize(s.size)}>{s.size}</button>
+                      {sizes.map((s) => (
+                        <button key={s.size} type="button" className={`${optBtn} text-sm flex flex-col items-center gap-1`} disabled={!s.available}
+                          title={s.available ? undefined : K.sizeOut} aria-pressed={s.size === sizeRow?.size} onClick={() => setSize(s.size)}>
+                          {s.size}
+                          {!s.available && <span className="no-underline text-[9.5px] font-body font-bold tracking-normal text-[#FF8A8A]">{K.sizeOut}</span>}
+                        </button>
                       ))}
                     </div>
                     <small className={smallCls}>{K.sizeNote}</small>
@@ -357,18 +352,36 @@ export default function Kit() {
                   {teamName(entry)} · {K.variants[kit.variant]} · {sizeRow?.size} · {shownName} {shownNumber}
                 </small>
                 <strong className="font-display font-bold text-xl leading-[1.2] tracking-[-.015em] text-accent">
-                  {K.inAppTitle}
+                  {formatPrice(unitPrice * quantity)} {t.orderForm.sum}
                 </strong>
                 <small className="block text-[12px] text-muted font-semibold">
                   {discountPct > 0 ? `${K.discountNote(discountPct)} (${quantity}×)` : K.priceNote}
                 </small>
               </div>
-              <button type="submit" className={`${btnAccent} max-[480px]:w-full`}>{K.submit}</button>
+              <button type="submit" disabled={soldOut} className={`${btnAccent} max-[480px]:w-full disabled:opacity-50 disabled:cursor-not-allowed`}>
+                {soldOut ? K.soldOut : K.submit}
+              </button>
             </div>
-            {note && <p className="m-0 text-[13.5px] text-teal font-semibold" aria-live="polite">{note}</p>}
           </form>
         </Reveal>
       </div>
+      <OrderDialog
+        open={ordering}
+        onClose={() => setOrdering(false)}
+        order={{
+          kitId: kit.id,
+          size: sizeRow?.size ?? size,
+          sizes,
+          onSize: setSize,
+          sizePrice: (sz) => (sizes.find((s) => s.size === sz)?.price ?? kit.price) + (printed ? kit.print ?? 0 : 0),
+          quantity,
+          printName: shownName,
+          printNumber: shownNumber,
+          unitPrice,
+          title: `${teamName(entry)} · ${K.variants[kit.variant]}`,
+          summary: [[shownName, shownNumber].filter(Boolean).join(" "), `${quantity} ${t.orderForm.pcs}`].filter(Boolean).join(" · "),
+        }}
+      />
     </section>
   );
 }

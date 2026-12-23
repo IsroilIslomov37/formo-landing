@@ -2,12 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { FONTS, FONTS_CSS, FONT_SAMPLE, H, N, W, cutout, fontCss, layerCache, paint, prepare, ready, sharpen, garmentBox, hasBox, measureBox } from "../kit360/render.js";
 import { CROP } from "../kit360/measure.js";
 
-// Haqiqiy forma surati (Formo'dagi 360° kadrlar) + ism va raqam mato ustiga bosiladi. Fon shaffof.
+// Haqiqiy forma surati (Formo'dagi 360° kadrlar) + ism va raqam forma ustiga bosiladi. Fon shaffof.
 // Kadrlar: /kits/<jamoa>/f0..f7.jpg (kalta yeng + shortik), l0..l7.jpg (uzun yeng + shalvar) — 0 old, 4 orqa, qadam 45°.
 // f-kadrlar o'lchov uchun (600×800); chizish uchun ularning 3× nusxasi h0..h7.webp — foni olib tashlangan, alfa bilan
 // (scripts/hires-kits.mjs). Uzun yengli kadrlarning asl surati yo'q — ularning nusxasi m0..m7.webp l-kadrning o'zidan
 // (foni olingan, 3× kattalashtirilgan).
-export const kitSrc = (id, i, v = "f") => `/kits/${id}/${v}${i}.${v === "h" || v === "m" ? "webp" : "jpg"}`;
+// t0.webp — eskizlar uchun h0 ning 600×800 nusxasi (tugma va kartochkalarda 1800px rasm yuklanmasin)
+// KIT_V — rasmlar yangilanganda oshiriladi: /kits/ brauzerda 30 kun keshlanadi (vercel.json), eski nusxa qolmasin
+const KIT_V = 4;
+export const kitSrc = (id, i, v = "f") => `/kits/${id}/${v}${i}.${v === "f" || v === "l" ? "jpg" : "webp"}?v=${KIT_V}`;
 const HI = { f: "h", l: "m" };
 const RENDER_CACHE_LIMIT = 12;
 const rendered = new Map();

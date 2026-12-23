@@ -100,6 +100,5 @@ html.has-cursor input, html.has-cursor textarea { cursor: text !important; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
 /* Intro ko'rsatilayotganda sahifa yashirin turadi */
-html.intro { overflow: hidden; }
 
 #afzalliklar, #qanday, #konstruktor, #buyurtma { content-visibility: auto; contain-intrinsic-size: auto 700px; }

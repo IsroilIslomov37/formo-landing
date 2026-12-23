@@ -11,4 +11,4 @@ export function render(lang, page = null) {
   );
 }
 
-export { DICT, PATHS, PAGES, pagePath, pageMeta } from "./i18n.jsx";
+export { DICT, PATHS, PAGES, SECTION_PAGES, TEAM_PAGES, pagePath, pageMeta } from "./i18n.jsx";

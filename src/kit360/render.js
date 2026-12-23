@@ -175,7 +175,9 @@ export function prepare(frame, img, backImg, scale = 1) {
 /* Matnni tana sirtiga "kiyintirish" — teskari tanlov: buferning har ustuni uchun sirtdagi burchak t va yoy s topiladi,
    matn qatlamidan shu joy bilinear olinadi. Ustunlar bir-birini qoplamaydi — burilishlarda qorong'i chiziqlar bo'lmaydi.
    Kiyim maskasi (mato bo'lmagan joy — qo'l, fon) shaffoflikka ko'paytiriladi. */
-function warp(layer, z, mask, imgW, K, bw, bh) {
+// flat — yozuv tana/oyoq silindriga o'ralmaydi: markazidagi urinma tekislikka bosilgandek, faqat burchakka qarab
+// eniga bir tekis qisqaradi (harflar qiyshaymaydi, chetda "ichkariga" kirib ketmaydi)
+function warp(layer, z, mask, imgW, K, bw, bh, flat = false, centerPx = null) {
   const S = z.surface;
   const R = projectedHalf(S);
   const phi = Math.atan2(S.b * Math.sin(S.theta), S.a * Math.cos(S.theta));
@@ -185,7 +187,42 @@ function warp(layer, z, mask, imgW, K, bw, bh) {
   const y0 = Math.max(0, Math.floor(top));
   const y1 = Math.min(bh, Math.ceil(top + layer.h));
   const cols = [];
-  for (let X = Math.max(0, Math.floor((S.mid - R - CROP.x) * K)); X < Math.min(bw, Math.ceil((S.mid + R - CROP.x) * K)); X += 1) {
+  if (flat) {
+    const t0 = S.t0 || 0;
+    const xc = S.mid + R * Math.sin(t0 + phi);
+    // kadrdagi x ning yoy uzunligiga nisbati (1 — to'g'ri qarshida, yon burchakda kichrayadi)
+    let fore = Math.max(0.3, Math.min(1, (R * Math.cos(t0 + phi)) / Math.hypot(S.a * Math.cos(t0), S.b * Math.sin(t0))));
+    // yozuv tananing ko'rinib turgan enidan chiqmasin (yon burchakda ism yelka chetida qirqilmasin): avval ichkariga suriladi,
+    // sig'masa — eniga toraytiriladi
+    let left = S.mid - R * 0.86;
+    let right = S.mid + R * 0.86;
+    if (mask) {
+      // kiyimning shu balandlikdagi haqiqiy eni (yozuvning yuqori, o'rta va pastki qatori, eng tori olinadi)
+      const topY = z.y - layer.baseline / K;
+      for (const yy of [topY + 2, (topY + z.y) / 2, z.y - 1].map(Math.round)) {
+        let l = Math.round(xc);
+        let r = l;
+        if (yy < 0 || (mask[yy * imgW + l] || 0) < 128) continue;
+        while (l > 0 && (mask[yy * imgW + l - 1] || 0) >= 128) l -= 1;
+        while (r < imgW - 1 && (mask[yy * imgW + r + 1] || 0) >= 128) r += 1;
+        const pad = (r - l) * 0.08 + 2;
+        left = Math.max(left, l + pad);
+        right = Math.min(right, r - pad);
+      }
+    }
+    const room = Math.max(4, right - left);
+    if ((layer.w / 2) * fore > (room / 2) * K) fore = ((room / 2) * K) / (layer.w / 2);
+    const half = (layer.w / 2) * fore;
+    const xcPx = Math.max((left - CROP.x) * K + half, Math.min((right - CROP.x) * K - half, centerPx ?? (xc - CROP.x) * K));
+    const xcs = CROP.x + xcPx / K;
+    const X0 = Math.floor(xcPx - half);
+    for (let X = Math.max(0, X0); X < Math.min(bw, X0 + 2 * half + 2); X += 1) {
+      const xs = CROP.x + (X + 0.5) / K;
+      const lc = ((xs - xcs) * K) / fore + layer.w / 2 - 0.5;
+      if (lc > -1 && lc < layer.w) cols.push([X, lc, xs]);
+    }
+  }
+  for (let X = Math.max(0, Math.floor((S.mid - R - CROP.x) * K)); !flat && X < Math.min(bw, Math.ceil((S.mid + R - CROP.x) * K)); X += 1) {
     const xs = CROP.x + (X + 0.5) / K;
     const u = (xs - S.mid) / R;
     if (Math.abs(u) >= 1) continue;
@@ -261,8 +298,9 @@ const SHEEN_MAX = 18;
 // Shortik/shalvar raqamida siljish chegarasi harf balandligiga nisbatan: kichik (~18 px) raqamda 3 px siljish harfning ~17% i —
 // qora shalvarda (ar, de) "1" qiyshayib, yirtilib qolardi. Orqadagi ism/raqamda — avvalgidek MAX_SHIFT.
 const SHIFT_PER_SIZE = 0.05;
-function shadeInto(ctx, zone, K, size = Infinity) {
-  const maxShift = Math.min(MAX_SHIFT, size * SHIFT_PER_SIZE);
+function shadeInto(ctx, zone, K, size = Infinity, flat = false) {
+  // tekis raqam (shortik/shalvar) burma bo'ylab siljimaydi — faqat soya oladi
+  const maxShift = flat ? 0 : Math.min(MAX_SHIFT, size * SHIFT_PER_SIZE);
   // Kichik raqam qora matodagi chuqur burma soyasida kulrang bo'lib, harfi yo'qolib qolmasin
   const minShade = Number.isFinite(size) ? 0.9 : 0.7;
   const pad = Math.ceil(MAX_SHIFT * K) + 1;
@@ -419,7 +457,10 @@ export function paint(canvas, img, frame, { name, number, shortsNumber, team, st
   if (!name && !number && !shortsNumber) return;
   const K = canvas.width / CROP.w;
   const { zones, mask } = printFor(frame, img, backImg, style.scale);
-  for (const z of zones) {
+  // orqadagi raqam avval chiziladi: ism uning markaziga tekislanadi (yon burchakda ism yelka chetiga surilib qirqilmasin)
+  const order = [...zones].sort((a, b) => (a.text === 'name') - (b.text === 'name'));
+  let numberCenter = null;
+  for (const z of order) {
     const text = z.text === 'name' ? name : z.shorts && shortsNumber !== undefined ? shortsNumber : number;
     if (!text) continue;
     // Shortikda klub rangi saqlanadi, agar admin raqam rangini o'zgartirmagan bo'lsa (shortik boshqa rangda)
@@ -427,8 +468,10 @@ export function paint(canvas, img, frame, { name, number, shortsNumber, team, st
       : z.shorts && style.numberColor === team.ink && team.shortsInk ? team.shortsInk : style.numberColor;
     const layer = textLayer(text, z, style.font, color, z.shorts ? null : team.outline, K);
     // Shalvar: soyadagi oq mato fon bilan birga "fon" deb belgilanadi (fr) — raqam son o'rtasida, niqobsiz chiziladi
-    const zone = warp(layer, z, z.pants ? null : mask, img.naturalWidth, K, canvas.width, canvas.height);
-    if (zone) shadeInto(ctx, zone, K, z.shorts ? z.size : Infinity);
+    const zone = warp(layer, z, z.pants ? null : mask, img.naturalWidth, K, canvas.width, canvas.height, true,
+      z.text === 'name' ? numberCenter : null);
+    if (zone && z.text === 'number' && !z.shorts) numberCenter = zone.x + zone.w / 2;
+    if (zone) shadeInto(ctx, zone, K, z.shorts ? z.size : Infinity, true);
   }
 }
 

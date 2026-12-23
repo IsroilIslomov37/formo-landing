@@ -9,7 +9,7 @@ import { FONTS, N } from "../kit360/render.js";
 import { useKit } from "../kitState.jsx";
 import { wrap, kicker, btnAccent, glassCard } from "../ui.jsx";
 
-const AUTOPLAY_MS = 1000;
+const AUTOPLAY_MS = 2000;
 
 const cleanName = (v) => v
   .replace(/[`'‘’ʻʼ´]/g, "'")
@@ -26,7 +26,6 @@ export default function Hero({ ready }) {
   const {
     teamId, selectTeam,
     variant, setVariant,
-    edition, setEdition,
     name, setName,
     number, setNumber,
     fontId, setFontId,
@@ -106,8 +105,19 @@ export default function Hero({ ready }) {
     return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
 
+  // Avtoslayder foydalanuvchi sahifa bilan birinchi marta ishlaganda boshlanadi (sichqoncha, scroll, teginish, klaviatura):
+  // har almashishda kanvaslar qayta chiziladi — ochilish paytida asosiy oqim band bo'lmasin (Lighthouse TBT)
+  const [engaged, setEngaged] = useState(false);
   useEffect(() => {
-    if (!ready || !inView || hiddenPause || spinMode || fontOpen) return;
+    if (engaged) return;
+    const go = () => setEngaged(true);
+    const evs = ["pointermove", "pointerdown", "scroll", "keydown", "touchstart", "wheel"];
+    evs.forEach((e) => window.addEventListener(e, go, { once: true, passive: true }));
+    return () => evs.forEach((e) => window.removeEventListener(e, go));
+  }, [engaged]);
+
+  useEffect(() => {
+    if (!ready || !engaged || !inView || hiddenPause || spinMode || fontOpen) return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const ids = CATALOG.map((c) => c.team.id);
     const idx = ids.indexOf(team.id);
@@ -123,13 +133,7 @@ export default function Hero({ ready }) {
     // keyingi forma yuklanmagan bo'lsa kutamiz — bo'sh yoki yarim chizilgan kadr ko'rinmaydi
     const timer = window.setInterval(() => { if (!next || kitReady(next.team, variant)) stepSlider(1); }, AUTOPLAY_MS);
     return () => window.clearInterval(timer);
-  }, [ready, inView, hiddenPause, spinMode, fontOpen, team.id, variant]);
-
-  function pickEdition(ed) {
-    setEdition(ed);
-    if (ed === "away" && hasLong) setVariant("l");
-    else setVariant("f");
-  }
+  }, [ready, engaged, inView, hiddenPause, spinMode, fontOpen, team.id, variant]);
 
   function onUploadLogo(e) {
     const file = e.target.files?.[0];
@@ -159,13 +163,6 @@ export default function Hero({ ready }) {
   };
   const onUp = () => { drag.current = null; };
 
-  const editionFilter =
-    edition === "away" && !hasLong
-      ? "hue-rotate-[18deg] brightness-105 contrast-[1.06]"
-      : edition === "third"
-        ? "hue-rotate-[-28deg] saturate-[1.1] contrast-[1.08]"
-        : "";
-
   return (
     <section className="relative overflow-x-clip pt-[clamp(22px,3.5vw,44px)] pb-[clamp(44px,6vw,84px)]">
       <div className={wrap}>
@@ -180,6 +177,7 @@ export default function Hero({ ready }) {
               {h.lines.map((line, i) => (
                 <span key={line} className="block">
                   {i === h.accent ? <span className="text-ink">{line}</span> : line}
+                  {i < h.lines.length - 1 && " "}
                 </span>
               ))}
             </h1>
@@ -251,26 +249,26 @@ export default function Hero({ ready }) {
                   </label>
                 </div>
 
-                {/* UY | SAFAR | UCHINCHI */}
-                <div className="grid grid-cols-3 gap-1 p-1 mt-2.5 rounded-xl border border-line bg-bg/80" role="group" aria-label={K.variantLabel}>
-                  {h.editions.map((ed) => {
-                    const active = edition === ed.id;
+                {/* SHORTIK | SHALVAR — pastki qism qo'lda tanlanadi; shalvarli forma bo'lmasa tugma o'chiq */}
+                <div className="grid grid-cols-2 gap-1 p-1 mt-2.5 rounded-xl border border-line bg-bg/80" role="group" aria-label={K.variantLabel}>
+                  {["f", "l"].map((v) => {
+                    const active = kit.variant === v;
+                    const off = v === "l" && !hasLong;
                     return (
                       <button
-                        key={ed.id}
+                        key={v}
                         type="button"
                         aria-pressed={active}
-                        onClick={() => pickEdition(ed.id)}
-                        className={`flex items-center justify-center gap-1.5 py-2 px-2 max-[420px]:px-1 max-[360px]:px-0.5 rounded-lg font-display font-bold text-[11px] max-[360px]:text-[10px] tracking-[.06em] max-[420px]:tracking-[.01em] max-[420px]:gap-1 cursor-pointer transition-all truncate ${
+                        disabled={off}
+                        title={off ? h.noLong : undefined}
+                        onClick={() => setVariant(v)}
+                        className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg font-display font-bold text-[11px] tracking-[.06em] cursor-pointer transition-all truncate disabled:opacity-35 disabled:cursor-not-allowed ${
                           active
                             ? "border border-accent/80 bg-accent/12 text-ink shadow-[0_0_16px_-4px_rgb(242_163_58/.35)]"
                             : "border border-transparent bg-transparent text-muted hover:text-ink"
                         }`}
                       >
-                        {active && (
-                          <span className="size-2.5 rounded-full shrink-0 border border-white/40 max-[360px]:hidden" style={{ background: team.ink }}></span>
-                        )}
-                        <span className="truncate">{ed.label}</span>
+                        <span className="truncate">{h.bottoms[v]}</span>
                       </button>
                     );
                   })}
@@ -308,7 +306,7 @@ export default function Hero({ ready }) {
                   </div>
 
                   <div className="flex items-center gap-1.5">
-                    <input ref={fileRef} type="file" accept="image/*" onChange={onUploadLogo} className="sr-only" id="heroLogoUpload" />
+                    <input ref={fileRef} type="file" accept="image/*" onChange={onUploadLogo} className="sr-only" id="heroLogoUpload" aria-label={h.logoUpload} tabIndex={-1} />
                     <button
                       type="button"
                       onClick={() => fileRef.current?.click()}
@@ -368,7 +366,7 @@ export default function Hero({ ready }) {
                 {!spinMode ? (
                   <>
                     <div className="kit-fan kit-fan-r absolute right-[2%] top-[5%] w-[53%] z-[1] opacity-95 pointer-events-none">
-                      <div className={`jersey-hover ${editionFilter}`}>
+                      <div className="jersey-hover">
                         <KitCanvas
                           team={team} variant={kit.variant} frame={4} font={font} scale={0.75} fit
                           name={shownName} number={shownNumber} shortsNumber={shortsNumber ? shownNumber : ""}
@@ -379,7 +377,7 @@ export default function Hero({ ready }) {
                     </div>
 
                     <div className="kit-fan kit-fan-c relative left-[10%] top-[0%] w-[62%] z-[2]">
-                      <div className={`relative jersey-hover ${editionFilter}`}>
+                      <div className="relative jersey-hover">
                         <KitCanvas
                           team={team} variant={kit.variant} frame={0} font={font} scale={0.9} fit
                           name={shownName} number={shownNumber} shortsNumber={shortsNumber ? shownNumber : ""}
@@ -397,7 +395,7 @@ export default function Hero({ ready }) {
                     </div>
                   </>
                 ) : (
-                  <div className={`relative mx-auto w-[74%] h-full flex items-center justify-center ${editionFilter}`}>
+                  <div className="relative mx-auto w-[74%] h-full flex items-center justify-center">
                     <KitCanvas
                       team={team} variant={kit.variant} frame={frame} font={font} scale={1} fit
                       name={shownName} number={shownNumber} shortsNumber={shortsNumber ? shownNumber : ""}
@@ -406,29 +404,6 @@ export default function Hero({ ready }) {
                     />
                   </div>
                 )}
-
-                {/* Mato zoom lupasi */}
-                <div
-                  aria-hidden="true"
-                  className="max-[560px]:hidden pointer-events-none absolute left-[18%] top-[7%] z-[4] size-[64px] rounded-full border-2 border-[rgb(180_195_255/.35)] shadow-[0_14px_30px_rgba(0,0,0,.65)] overflow-hidden bg-[#152459]"
-                >
-                  <svg viewBox="0 0 64 64" className="size-full opacity-85">
-                    <defs>
-                      <pattern id="dryfitMesh" width="6" height="6" patternUnits="userSpaceOnUse">
-                        <circle cx="2" cy="2" r="1.15" fill="#070E28" />
-                        <circle cx="5" cy="5" r="0.9" fill="#091334" />
-                      </pattern>
-                    </defs>
-                    <rect width="64" height="64" fill="#1F3478" />
-                    <rect width="64" height="64" fill="url(#dryfitMesh)" />
-                  </svg>
-                </div>
-
-                {/* Hotspot 1: MATO */}
-                <div className="max-[620px]:hidden pointer-events-none absolute left-2 top-[34%] z-[4] max-w-[170px] rounded-xl border border-line bg-[#0B1230]/90 backdrop-blur-md px-3 py-2 shadow-lg">
-                  <b className="block font-display font-bold text-[10px] tracking-[.1em] uppercase text-ink">{h.hotspots.fabricTitle}</b>
-                  <span className="block mt-0.5 text-[11px] leading-snug text-muted line-clamp-2">{h.hotspots.fabricText}</span>
-                </div>
 
                 {/* Hotspot 2: KOMPLEKT */}
                 <div className="max-[620px]:hidden pointer-events-none absolute left-3 bottom-[12%] z-[4] max-w-[160px] rounded-xl border border-line bg-[#0B1230]/90 backdrop-blur-md px-3 py-2 shadow-lg">
@@ -503,10 +478,10 @@ export default function Hero({ ready }) {
                     >
                       <span className="relative size-8 rounded-lg overflow-hidden bg-[#132056] shrink-0">
                         <img
-                          src={kitSrc(c.team.id, 0, "h")}
-                          alt={lbl}
-                          width="1800"
-                          height="2400"
+                          src={kitSrc(c.team.id, 0, "t")}
+                          alt=""
+                          width="600"
+                          height="800"
                           loading="lazy"
                           decoding="async"
                           className="absolute max-w-none w-[160%] left-[-30%] top-[-28%]"
@@ -522,7 +497,7 @@ export default function Hero({ ready }) {
                 <span className="text-[11.5px] font-display font-semibold text-muted wrap-fit min-w-0">
                   {teamLabel} · {K.inAppTitle}
                 </span>
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-line bg-[#0B1230]/85" role="group" aria-label={K.club}>
+                <div className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full border border-line bg-[#0B1230]/85" role="group" aria-label={K.club}>
                   {HERO_DOTS.map((d) => {
                     const active = team.id === d.id;
                     const label = K.teams[d.id] ?? d.id;
@@ -534,11 +509,15 @@ export default function Hero({ ready }) {
                         aria-label={label}
                         aria-pressed={active}
                         onClick={() => handleSlide(d.id)}
-                        style={{ backgroundColor: d.color }}
-                        className={`size-3 rounded-full cursor-pointer transition-transform border ${
-                          active ? "scale-125 border-white ring-2 ring-accent/70" : "border-white/25 opacity-75 hover:opacity-100"
-                        }`}
-                      />
+                        className="group grid place-items-center size-6 rounded-full bg-transparent border-0 p-0 cursor-pointer"
+                      >
+                        <span
+                          style={{ backgroundColor: d.color }}
+                          className={`block size-3 rounded-full transition-transform border ${
+                            active ? "scale-125 border-white ring-2 ring-accent/70" : "border-white/25 opacity-75 group-hover:opacity-100"
+                          }`}
+                        />
+                      </button>
                     );
                   })}
                 </div>
@@ -583,10 +562,10 @@ export default function Hero({ ready }) {
                   }`}
                 >
                   <img
-                    src={kitSrc(d.id, 0, "h")}
+                    src={kitSrc(d.id, 0, "t")}
                     alt={K.teams[d.id] ?? d.id}
-                    width="1800"
-                    height="2400"
+                    width="600"
+                    height="800"
                     loading="lazy"
                     decoding="async"
                     className="absolute max-w-none w-[160%] left-[-30%] top-[-28%]"

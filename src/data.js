@@ -1,6 +1,7 @@
-import { INSTAGRAM_URL as INSTAGRAM, PHONE, TELEGRAM_URL as TELEGRAM } from "../site.config.js";
+import { PAGES } from "./i18n.jsx";
+import { INSTAGRAM_URL as INSTAGRAM, PHONE, PLAY_URL as PLAY, TELEGRAM_URL as TELEGRAM } from "../site.config.js";
 
-export { INSTAGRAM, TELEGRAM };
+export { INSTAGRAM, PLAY, TELEGRAM };
 
 // Kompaniya ma'lumotlari: /contact/ va /terms/ sahifalarida ko'rinadi.
 // Bo'sh qator ("") bo'lsa ko'rsatilmaydi.
@@ -14,9 +15,10 @@ export const COMPANY = {
 
 // Footer ustunlari: sarlavha (i18n `footer.cols`) va sahifalar (i18n PAGES kalitlari)
 export const FOOTER_COLS = [
+  ["kits", ["konstruktor", "formalar", "real-madrid-formasi", "barselona-formasi", "manchester-united-formasi", "ozbekiston-formasi"].filter((p) => PAGES[p])],
   ["company", ["about", "contact"]],
   ["help", ["help", "faq", "support"]],
-  ["legal", ["privacy", "terms", "cookies", "delete-account"]],
+  ["legal", ["offer", "terms", "privacy", "cookies", "delete-account"]],
 ];
 
 // Formo backend (mobil ilova bilan bir xil). Boshqa server uchun: VITE_API_URL.

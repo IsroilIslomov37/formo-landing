@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formalar — barcha burchaklar</title>
+<style>
+  body { margin: 0; background: #070B1E; color: #F3F4F8; font: 600 14px system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; background: #070B1E; padding: 12px 16px; border-bottom: 1px solid #1d2654; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  header label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  section { padding: 14px 16px; border-bottom: 1px solid #1d2654; }
+  h2 { margin: 0 0 8px; font-size: 16px; }
+  h2 small { color: #8E97B8; font-weight: 600; }
+  .row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+  figure { margin: 0; background: var(--bg); border-radius: 10px; overflow: hidden; cursor: zoom-in; }
+  figure { aspect-ratio: 3 / 4.4; position: relative; }
+  figure img { position: absolute; width: 175%; left: -37.5%; top: -24%; }
+  figcaption { position: absolute; left: 0; bottom: 0; }
+  figcaption { font-size: 11px; color: #8E97B8; padding: 3px 6px; }
+  .zoom { position: fixed; inset: 0; z-index: 9; background: var(--bg); display: none; place-items: center; cursor: zoom-out; }
+  .zoom img { max-width: 100vw; max-height: 100vh; }
+  .zoom.on { display: grid; }
+</style>
+</head>
+<body style="--bg:#0B1230">
+<header>
+  <b>Formalar — har bir jamoa, har bir burchak (bosib kattalashtiring)</b>
+  <label>Fon:
+    <select id="bg">
+      <option value="#0B1230">Sayt foni (to'q ko'k)</option>
+      <option value="#000000">Qora</option>
+      <option value="#C81EA0">Pushti (dog'lar yaqqol ko'rinadi)</option>
+      <option value="#FFFFFF">Oq</option>
+    </select>
+  </label>
+</header>
+<main id="list"></main>
+<div class="zoom" id="zoom"><img alt=""></div>
+<script>
+  // landing'dagi rasmlarning o'zi (public/kits) — konstruktor aynan shularni chizadi
+  const TEAMS = [
+    ["es", "Ispaniya"], ["ar", "Argentina"], ["fr", "Fransiya"], ["en", "Angliya"], ["pt", "Portugaliya"], ["uz", "O'zbekiston"],
+    ["de", "Germaniya"], ["rm", "Real Madrid"], ["fcb", "Barselona"], ["mu", "Manchester Yunayted"], ["psg", "PSJ"],
+    ["mci", "Manchester Siti"], ["lfc", "Liverpul"], ["ars", "Arsenal"], ["che", "Chelsi"], ["juv", "Yuventus"], ["rom", "Roma"], ["atm", "Atletiko Madrid"],
+  ];
+  const LONG = new Set(["es", "ar", "fr", "en", "pt", "uz", "de", "rm", "fcb", "mu", "psg", "mci"]);
+  const list = document.getElementById("list");
+  const v = Date.now();
+  for (const [id, name] of TEAMS) {
+    for (const [pre, kind] of [["h", "Kalta yeng + shortik"], ["m", "Uzun yeng + shalvar"]]) {
+      if (pre === "m" && !LONG.has(id)) continue;
+      const sec = document.createElement("section");
+      sec.innerHTML = `<h2>${name} <small>· ${kind}</small></h2><div class="row"></div>`;
+      const row = sec.querySelector(".row");
+      for (let i = 0; i < 8; i++) {
+        const f = document.createElement("figure");
+        f.innerHTML = `<img loading="lazy" src="/kits/${id}/${pre}${i}.webp?g=${v}" alt="${name} ${i * 45}°"><figcaption>${i * 45}°</figcaption>`;
+        row.appendChild(f);
+      }
+      list.appendChild(sec);
+    }
+  }
+  const zoom = document.getElementById("zoom");
+  list.addEventListener("click", (e) => {
+    const img = e.target.closest("figure")?.querySelector("img");
+    if (!img) return;
+    zoom.querySelector("img").src = img.src;
+    zoom.classList.add("on");
+  });
+  zoom.addEventListener("click", () => zoom.classList.remove("on"));
+  document.getElementById("bg").addEventListener("change", (e) => document.body.style.setProperty("--bg", e.target.value));
+</script>
+</body>
+</html>

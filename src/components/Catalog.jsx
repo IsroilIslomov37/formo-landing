@@ -1,10 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import KitCanvas, { kitSrc, preloadTeam } from "./KitCanvas.jsx";
-import { useLang } from "../i18n.jsx";
+import { TEAM_SLUGS, pagePath, useLang } from "../i18n.jsx";
 import { N } from "../kit360/render.js";
 import { CATALOG } from "../catalog.js";
 import { useKit } from "../kitState.jsx";
 import { wrap, section, btnAccent, SecHead } from "../ui.jsx";
+
+// Konstruktor shu sahifada bo'lsa — unga suriladi, bo'lmasa (/formalar/) — jamoaning o'z sahifasiga o'tiladi
+function goBuilder(teamId) {
+  const el = document.getElementById("konstruktor");
+  if (el) return el.scrollIntoView({ behavior: "smooth" });
+  const lang = document.documentElement.lang || "uz";
+  location.href = pagePath(lang, `${TEAM_SLUGS[teamId]}-formasi`) + "#konstruktor";
+}
 
 const card = "group snap-start shrink-0 w-[236px] max-[640px]:w-[200px] flex flex-col text-left rounded-[22px] border border-line bg-[#0B1230]/85 backdrop-blur-md overflow-hidden transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-accent/55 hover:shadow-[0_24px_48px_-22px_rgb(0_0_0/.9)]";
 const arrowBtn = "grid place-items-center size-11 rounded-full border border-line bg-[#0B1230]/90 text-ink cursor-pointer transition-colors hover:border-accent hover:text-accent disabled:opacity-35 disabled:cursor-not-allowed";
@@ -14,10 +22,10 @@ function Thumb({ id, alt }) {
   return (
     <span className="relative block w-full aspect-[4/5] overflow-hidden bg-[radial-gradient(75%_60%_at_50%_50%,#1B2A6E_0%,transparent_100%)]">
       <img
-        src={kitSrc(id, 0, "h")}
+        src={kitSrc(id, 0, "t")}
         alt={alt}
-        width="1800"
-        height="2400"
+        width="600"
+        height="800"
         loading="lazy"
         decoding="async"
         className="absolute max-w-none w-[190%] left-[-45%] top-[-30%] drop-shadow-[0_14px_18px_rgb(0_0_0/.45)] transition-transform duration-500 group-hover:scale-[1.05]"
@@ -47,7 +55,7 @@ function Viewer({ entry, onClose }) {
   function customize() {
     selectTeam(entry.team.id, kit.variant);
     onClose();
-    document.getElementById("konstruktor")?.scrollIntoView({ behavior: "smooth" });
+    goBuilder(entry.team.id);
   }
 
   return (
@@ -161,7 +169,7 @@ export default function Catalog() {
 
   function chooseForBuilder(c) {
     selectTeam(c.team.id, c.kits[0]?.variant);
-    document.getElementById("konstruktor")?.scrollIntoView({ behavior: "smooth" });
+    goBuilder(c.team.id);
   }
 
   return (

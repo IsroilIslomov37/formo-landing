@@ -7,10 +7,9 @@ const DEFAULT_TEAM = CATALOG.some((c) => c.team.id === "fcb") ? "fcb" : (CATALOG
 const KitCtx = createContext(null);
 
 /** Shared interactive kit configuration synchronized across Hero, Catalog slider, and Constructor */
-export function KitProvider({ children }) {
-  const [teamId, setTeamId] = useState(DEFAULT_TEAM);
+export function KitProvider({ children, initialTeam }) {
+  const [teamId, setTeamId] = useState(initialTeam ?? DEFAULT_TEAM);
   const [variant, setVariant] = useState("f");
-  const [edition, setEdition] = useState("home"); // "home" | "away" | "third"
   const [name, setName] = useState("BEK");
   const [number, setNumber] = useState("10");
   const [fontId, setFontId] = useState(FONTS[0].id);
@@ -34,7 +33,6 @@ export function KitProvider({ children }) {
   const value = useMemo(() => ({
     teamId, setTeamId, selectTeam,
     variant, setVariant,
-    edition, setEdition,
     name, setName,
     number, setNumber,
     fontId, setFontId,
@@ -42,7 +40,7 @@ export function KitProvider({ children }) {
     shortsNumber, setShortsNumber,
     customLogo, setCustomLogo,
     quantity, setQuantity,
-  }), [teamId, selectTeam, variant, edition, name, number, fontId, size, shortsNumber, customLogo, quantity]);
+  }), [teamId, selectTeam, variant, name, number, fontId, size, shortsNumber, customLogo, quantity]);
 
   return <KitCtx.Provider value={value}>{children}</KitCtx.Provider>;
 }

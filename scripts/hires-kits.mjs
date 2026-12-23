@@ -6,6 +6,7 @@
 // aynan S× nusxasi — o'lchov (ism/raqam joyi) 600×800 f-kadrda qoladi, chizish esa h-kadrdan.
 // S = 3: forma asl suratdagi o'lchamida (~1070 px) qoladi — kichraytirilmaydi ham, sun'iy cho'zilmaydi ham.
 // Fon scripts/matte-kits.py da olib tashlanadi (isnet niqobi + chet rangini tozalash).
+// Keyin: scripts/delogo-kits.py (brend logotiplari), scripts/defringe-kits.py (chekka hoshiya), scripts/kit-thumbs.py (eskizlar).
 // Ishlatish: KIT_PYTHON=<python> KIT_MODEL=<isnet-general-use.onnx> node scripts/hires-kits.mjs [Formo papkasi] [jamoa ...]
 // (faqat Windows: chegara PowerShell + System.Drawing'da hisoblanadi)
 import fs from "node:fs";

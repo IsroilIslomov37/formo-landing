@@ -3,10 +3,10 @@ import Reveal from "./Reveal.jsx";
 import Logo from "./Logo.jsx";
 import { kitSrc } from "./KitCanvas.jsx";
 import { PAGES, PATHS, pagePath, useLang } from "../i18n.jsx";
-import { COMPANY, FOOTER_COLS, HERO_DOTS, INSTAGRAM, TELEGRAM } from "../data.js";
+import { COMPANY, FOOTER_COLS, HERO_DOTS, INSTAGRAM, PLAY, TELEGRAM } from "../data.js";
 import { FONTS } from "../kit360/render.js";
 import { useKit } from "../kitState.jsx";
-import { wrap, section, kicker, btnAccent, SecHead, glassCard } from "../ui.jsx";
+import { wrap, section, kicker, btnAccent, btnQuiet, SecHead, glassCard } from "../ui.jsx";
 
 const sectionPad = "pt-[clamp(56px,8vw,108px)]";
 
@@ -73,10 +73,10 @@ export function Features() {
                       }`}
                     >
                       <img
-                        src={kitSrc(d.id, 0, "h")}
+                        src={kitSrc(d.id, 0, "t")}
                         alt={K.teams[d.id] ?? d.id}
-                        width="1800"
-                        height="2400"
+                        width="600"
+                        height="800"
                         loading="lazy"
                         decoding="async"
                         className="absolute max-w-none w-[160%] left-[-30%] top-[-28%]"
@@ -272,14 +272,13 @@ export function Cta() {
                 <p className="m-0 mb-5 max-w-[32em] text-muted font-medium text-[15px]">
                   {C.text}
                 </p>
-                <a className={btnAccent} href={TELEGRAM} target="_blank" rel="noopener noreferrer">{C.telegram} →</a>
-                <div className="flex flex-wrap gap-2 mt-4" aria-label={C.storesAria}>
-                  {["App Store", "Google Play"].map((n) => (
-                    <span key={n} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-line bg-bg/60 text-[11.5px] font-semibold text-muted">
-                      {n} · <em className="not-italic text-teal">{C.soon}</em>
-                    </span>
-                  ))}
+                <div className="flex flex-wrap gap-3" aria-label={C.storesAria}>
+                  <a className={btnAccent} href={PLAY} target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" className="w-4 h-4 fill-current"><path d="M4 2.5v19a1 1 0 001.5.87L21 13.6a1.8 1.8 0 000-3.2L5.5 1.63A1 1 0 004 2.5z" /></svg>{C.play}</a>
+                  <a className={btnQuiet} href={TELEGRAM} target="_blank" rel="noopener noreferrer">{C.telegram} →</a>
                 </div>
+                <span className="inline-flex items-center gap-1.5 mt-4 px-3 py-2 rounded-xl border border-line bg-bg/60 text-[11.5px] font-semibold text-muted">
+                  App Store · <em className="not-italic text-teal">{C.soon}</em>
+                </span>
               </div>
 
               <div
@@ -293,6 +292,7 @@ export function Cta() {
                   </svg>
                   <b className="font-display font-semibold text-lg leading-none tracking-[.32em] -mr-[.32em]">FORMO</b>
                   <small className="text-[11.5px] text-[#C7CCE0] font-semibold text-center px-2">{C.phone}</small>
+                  <small className="text-[12px] text-accent font-bold tabular-nums whitespace-nowrap">{COMPANY.phone}</small>
                   <i className="w-[32%] h-[3px] rounded-sm mt-[34%] bg-[linear-gradient(90deg,var(--color-accent)_60%,rgb(150_165_255/.25)_60%)]"></i>
                 </div>
               </div>
@@ -342,11 +342,12 @@ export function Footer() {
               <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className={footLink}><FootIcon><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></FootIcon>Instagram</a>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
-              {["App Store", "Google Play"].map((n) => (
-                <span key={n} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-line text-[12.5px] font-semibold text-muted">
-                  {n} · <em className="not-italic text-teal">{t.cta.soon}</em>
-                </span>
-              ))}
+              <a href={PLAY} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-line text-[12.5px] font-semibold text-ink no-underline transition-colors hover:border-accent/60 hover:text-accent">
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current"><path d="M4 2.5v19a1 1 0 001.5.87L21 13.6a1.8 1.8 0 000-3.2L5.5 1.63A1 1 0 004 2.5z" /></svg>Google Play
+              </a>
+              <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-line text-[12.5px] font-semibold text-muted">
+                App Store · <em className="not-italic text-teal">{t.cta.soon}</em>
+              </span>
             </div>
           </div>
 

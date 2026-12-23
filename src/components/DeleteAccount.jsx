@@ -1,29 +1,7 @@
 import { useState } from "react";
 import { PATHS, pagePath, useLang } from "../i18n.jsx";
-import { API_URL } from "../data.js";
+import { api, normalizePhone } from "../api.js";
 import { wrap, section, kicker, btnAccent, btnQuiet } from "../ui.jsx";
-
-// "+998 90 123-45-67", "901234567", "998901234567" -> "+998901234567" (noto'g'ri bo'lsa null)
-function normalizePhone(raw) {
-  const d = raw.replace(/\D/g, "");
-  const full = d.length === 9 ? "998" + d : d;
-  return /^998\d{9}$/.test(full) ? "+" + full : null;
-}
-
-// Backend xatosida `message` matn yoki matnlar ro'yxati bo'ladi (ValidationPipe)
-async function api(path, { body, token, method = "POST" } = {}) {
-  const res = await fetch(API_URL + path, {
-    method,
-    headers: { ...(body && { "Content-Type": "application/json" }), ...(token && { Authorization: `Bearer ${token}` }) },
-    body: body && JSON.stringify(body),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const msg = Array.isArray(data.message) ? data.message[0] : data.message;
-    throw Object.assign(new Error(msg || res.statusText), { api: true });
-  }
-  return data;
-}
 
 const input = "w-full px-4 py-3.5 rounded-xl border border-line bg-bg/60 text-ink font-semibold text-[17px] outline-none transition-colors placeholder:text-muted/60 focus:border-accent";
 const label = "block mb-2 text-sm font-bold text-ink";
