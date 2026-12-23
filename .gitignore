@@ -3,3 +3,5 @@ node_modules
 dist
 dist-ssr
 .vite
+scripts/__pycache__/
+__pycache__/
